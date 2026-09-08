@@ -590,3 +590,43 @@ The v2 selection is again inside the accuracy noise band (0.724 vs 0.690, SE 0.0
 29 validation pairs), but unlike v1 every other diagnostic points the same way: lowest
 eval loss, largest eval margin, no eval-loss regression, negative train-eval gap. The
 rule and the diagnostics agree, so there is no conflict to report this time.
+
+## F13 — A partial re-run silently destroyed a completed result
+
+Process failure rather than a technical one, recorded because it cost real work and
+the fix is now in the code.
+
+The completed v2 arena (149 tickets) omitted per-dimension scores from its persisted
+outcomes, so the only significance test available was a binomial on win/loss/tie. A
+paired test across 149 tickets on the correctness score is far more powerful and is
+the test the v2 claim actually needs, so the arena was re-run over the saved responses
+to capture them.
+
+That re-run hit the judge's rate limit and lost 184 of 298 calls. Three things then
+combined badly:
+
+1. Judge failures are *skipped*, not raised — a deliberate choice, so one bad response
+   cannot kill an hour-long run.
+2. The arena writes to fixed report paths.
+3. The completed 149-ticket result had not been committed yet.
+
+So a 57-ticket partial result overwrote a 149-ticket completed one, and the command
+exited 0. Every individual decision was defensible; the combination was not.
+
+**Fixes, both in the code rather than in a resolution to be more careful:**
+
+- The arena refuses to overwrite a larger completed run with a smaller one. It writes
+  the partial to `phase5_arena.partial.json` and exits non-zero naming the likely cause.
+- Outcomes persist per-dimension scores, so this particular re-run never needs to
+  happen again.
+- Generated responses are saved under `data/arena_v2/` and `--reuse-responses` re-judges
+  them instead of decoding again. Generation is deterministic at temperature 0, so this
+  is exact, and it makes a re-judge cost judge calls only.
+
+The generations survived only because they had been copied aside by hand beforehand.
+That should not have been the safeguard, and now it is not.
+
+**The narrower lesson**, which generalises past this project: a pipeline stage that
+tolerates partial failure needs to be prevented from *publishing* a partial result. The
+tolerance and the publication are separate decisions, and conflating them turns
+resilience into data loss.
