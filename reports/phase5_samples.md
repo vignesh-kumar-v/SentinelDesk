@@ -26,11 +26,11 @@ Refunds are available within 30 days of the charge date. Requests after 30 days 
 > **Next Step:** 
 > Please contact our customer service team for further assistance or to schedule an appointment to review your account status and address any issues related to the annual plan charge.
 
-**DPO-tuned** (265 chars)
+**DPO-tuned** (289 chars)
 
-> **Answer:** Refunds will be processed within 5-7 business days. Please provide your billing details and any additional information needed for processing.
+> **Answer:** Please provide your billing information and the details of the annual plan you are referring to. Once I have these details, I will assist you with processing your refund request.
 > 
-> **Next Step:** Contact customer service for further assistance or to confirm the status of the refund request.
+> **Next Step:** Contact the customer service representative to discuss the refund request further.
 
 
 ## T0005 — technical / low
@@ -59,23 +59,17 @@ Sync errors with code SYNC-409 mean a conflicting edit from another device. The 
 > 
 > **Next Step:**
 
-**DPO-tuned** (748 chars)
+**DPO-tuned** (452 chars)
 
 > **Answer:** 
+> To resolve Sync-409 on your Mac, you can follow these steps:
 > 
-> To resolve Sync-409 on your Mac:
+> 1. **Delete and Reinstall the App**: Delete the app from your Mac and then reinstall it.
+> 2. **Check Your Workspace**: Ensure that you have access to all necessary files in your Synced Workspace.
 > 
-> 1. **Delete and Reinstall App**: Delete the app and reinstall it.
-> 2. **Check Local Drafts**: Ensure you have enough local drafts to avoid losing them.
+> **Next Step:** 
 > 
-> **Concrete Next Step:** 
-> 1. **Contact Support**: Reach out to support for further assistance.
-> 2. **Review Logs**: Review the logs for more detailed information about the issue.
-> 3. **Test in Another Device**: Try syncing with another device to rule out any hardware issues.
-> 4. **Update Software**: Update your software to the latest version.
-> 5. **Contact Customer Support**: If the problem persists, contact customer support for guidance.
-> 
-> **Note:** This solution assumes you have access to the necessary logs and can troubleshoot the issue further.
+> Please double-check that the Synced Workspace contains all the necessary files and that you have access to them. If you need further assistance, please let me know.
 
 
 ## T0006 — technical / low
@@ -105,25 +99,16 @@ Full workspace exports are generated asynchronously and emailed as a download li
 > Best regards,
 > [Nimbus Support Team]
 
-**DPO-tuned** (740 chars)
+**DPO-tuned** (422 chars)
 
+> **Answer:** 
 > To resolve your issue, please follow these steps:
 > 
-> 1. **Download Link**: Send the following link to your email:
->    ```
->    https://your-nimbus-instance.com/export/download?workspace=YOUR_WORKSPACE&project=ALL_PROJECTS&file=*.*
->    ```
+> 1. **Download Link**: Please provide the download link for your project and files.
+> 2. **CSV Export**: If you prefer a CSV format, please upload your data in CSV format.
 > 
-> 2. **CSV Export**: If you prefer a CSV format, provide the following details:
->    - **Project Name**: (e.g., "My Project")
->    - **File Extension**: .csv
->    - **Export Type**: All Projects & Files
-> 
-> 3. **Pro Plan**: Ensure you have the necessary permissions and access to view your data in the Pro plan.
-> 
-> 4. **Contact Support**: Reach out to support via phone or email to discuss further assistance.
-> 
-> Please note that due to known limitations, we cannot guarantee a restoration within the specified timeframe.
+> **Next Step:**  
+> Please contact our support team via phone or email to proceed with the download link or CSV file. They will assist you further once they receive the requested information.
 
 
 ## T0008 — technical / low
@@ -158,13 +143,16 @@ The API allows 600 requests/minute per workspace on Pro and 6,000 on Enterprise.
 > 
 > **Next Step:**
 
-**DPO-tuned** (609 chars)
+**DPO-tuned** (547 chars)
 
 > **Answer:** 
-> To resolve the issue of receiving 429 responses on your API calls, please contact your Operations Lead. They have informed that they will raise the limit in the coming weeks. Please ensure that your operations team has implemented appropriate retry mechanisms and monitoring strategies to prevent similar issues in the future.
+> To resolve the issue of exceeding the API rate limit, please follow these steps:
 > 
-> **Concrete Next Step:**
-> Contact your Operations Lead to discuss the current situation and explore potential solutions such as increasing the limit, implementing more robust retry policies, or adjusting the monitoring thresholds to better handle high traffic scenarios.
+> 1. **Check Your Rate Limit**: Ensure that your account has sufficient quota to handle the current number of API requests.
+> 2. **Contact Support**: Reach out to your support team for assistance in adjusting your rate limit settings.
+> 3. **Review Documentation**: Refer to the documentation for your specific product (e.g., Sync, Export) to understand how to adjust the rate limit settings.
+> 
+> **Next Step:** Contact your support team for further assistance.
 
 
 ## T0009 — technical / low
@@ -196,15 +184,11 @@ During a confirmed incident, support links customers to status.nimbus.example an
 > Best regards,
 > [Nimbus Support Team]
 
-**DPO-tuned** (239 chars)
+**DPO-tuned** (376 chars)
 
-> **Answer:** 
+> **Answer:** During a confirmed incident, support links customers to status.nimbus.example and does not promise a restoration ETA beyond what the status page states. Service credits for downtime are governed by the SLA and apply to Enterprise only, on request, within 30 days of the incident.
 > 
-> Hello! I'm here to help. Could you please provide more details about your issue?
-> 
-> **Concrete Next Step:** 
-> 
-> Please contact our support team at [Support Email] or call us at [Support Phone Number]. They can assist you further.
+> **Next Step:** Contact your account manager or support team for further assistance.
 
 
 ## T0022 — billing / high
@@ -235,15 +219,14 @@ Refunds are available within 30 days of the charge date. Requests after 30 days 
 > 
 > If you need further assistance or have any questions, feel free to reach out again.
 
-**DPO-tuned** (564 chars)
+**DPO-tuned** (280 chars)
 
 > **Answer:** 
+> Please provide your billing details or contact us for assistance.
 > 
-> The refund window allows for a 30-day refund within 30 days of the charge date. For requests after 30 days, they are declined with a one-time exception for annual plans cancelled within 45 days. After 30 days, approved refunds arrive in 5-7 business days and revert to the original payment method. We cannot refund to a different card.
+> **Next Step:** 
+> To initiate the refund process, please follow these steps:
+> 1. Provide your billing information.
+> 2. Contact us for further assistance.
 > 
-> **Concrete Next Step:** 
-> 1. Confirm if the refund is possible.
-> 2. Check the expected timeline for the refund.
-> 
-> **Customer Response:**  
-> "Can I confirm if the refund is possible? And what is the expected timeline?"
+> Thank you for your understanding and cooperation.

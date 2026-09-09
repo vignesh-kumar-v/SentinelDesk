@@ -58,6 +58,14 @@ def build_report(reports_dir: Path, out: Path) -> Path:
         add(f"On {p5['n']} held-out tickets, judged blind in both display orders, the DPO-tuned "
             f"resolution agent scored {p5['wins_tuned']}W / {p5['losses_tuned']}L / "
             f"{p5['ties']}T against the base-prompted agent.\n")
+        # A win-rate whose denominator quietly shrank is not the same claim, and judge
+        # failures are skipped by design, so completeness is stated here rather than
+        # left to be inferred from n.
+        failures = p5.get("judge_failures")
+        if failures:
+            add(f"> ⚠ **Incomplete run: {failures} of {p5.get('attempted')} comparisons lost "
+                f"their judge call and are missing from this result.** Everything below is "
+                f"computed over the {p5['n']} that survived.\n")
         add("| framing | win-rate | 95% CI | 50% inside? |")
         add("|---|---|---|---|")
         add(f"| ties counted as half | {_pct(p5['win_rate_adjusted'])} | "
@@ -72,6 +80,13 @@ def build_report(reports_dir: Path, out: Path) -> Path:
                 "result clears significance. A fine-tune that mostly produces ties has not "
                 "improved much, so the conservative reading — ties as half a win, interval "
                 "containing 50% — is the one to carry.")
+        elif not adj_sig:
+            add("\n**Both framings agree: this is not a significant win.** How ties are "
+                "treated does not rescue it, and the paired per-dimension tests in Phase 5 "
+                "— which use strictly more of the measurement than this win/loss/tie "
+                "reduction does — do not find a significant effect either. The honest "
+                "summary is that DPO moved this model in the right direction on every "
+                "rubric dimension and that the movement is inside the noise.")
 
         scores = p5.get("mean_scores") or {}
         if scores:
@@ -138,6 +153,24 @@ def build_report(reports_dir: Path, out: Path) -> Path:
                 "rubric explicitly rewards. Balancing trades some legitimate signal for a "
                 "cleaner test of whether correctness can be learned when brevity is not a free "
                 "win._")
+        if p5 and p5.get("n"):
+            g1 = v1p5["mean_scores"]["dpo_tuned"]["correctness"] - \
+                 v1p5["mean_scores"]["base_prompted"]["correctness"]
+            g2 = p5["mean_scores"]["dpo_tuned"]["correctness"] - \
+                 p5["mean_scores"]["base_prompted"]["correctness"]
+            add(f"\n**What the comparison shows.** Removing the confound cost the headline "
+                f"win-rate ({_pct(v1p5['win_rate_adjusted'])} → {_pct(p5['win_rate_adjusted'])}) "
+                f"and took the result from significant on one framing to significant on "
+                f"neither. It simultaneously more than doubled the correctness gain "
+                f"({g1:+.3f} → {g2:+.3f}) and moved the tuned arm's length from "
+                f"{v1p5['length_ratio_tuned_over_base']}x the baseline to "
+                f"{p5['length_ratio_tuned_over_base']}x. Those are the same fact reported "
+                "two ways: most of v1's apparent advantage was the length artifact, and what "
+                "survives its removal is a real but small correctness effect that 149 "
+                "held-out tickets are not powered to confirm.")
+            add("\nThe v1 number was the more impressive one, and it is the one that was "
+                "wrong. Reporting v2 as the result — and keeping v1 next to it rather than "
+                "quietly replacing it — is the reason for running the comparison at all.")
         add("")
 
     add("\n## Phase 0 — DPO loop verified on a toy batch\n")
@@ -328,13 +361,37 @@ def build_report(reports_dir: Path, out: Path) -> Path:
             f"{p5['length_ratio_tuned_over_base']}")
         add(f"- **correlation between winning and being shorter than the baseline: "
             f"{p5['corr_win_vs_length_delta']}** — the reward-hacking check.")
-        if p5.get("training_pair_length_ratio"):
-            add(f"- **The tuned model reproduced the training data's length skew.** In the "
-                f"preference pairs the chosen side was "
-                f"{p5['training_pair_length_ratio']}x the length of the rejected side; the "
-                f"tuned arm now writes at {p5['length_ratio_tuned_over_base']}x the baseline's "
-                "length. Those two ratios matching is the clearest single piece of evidence "
-                "that what DPO learned here was substantially *length*.\n")
+        # A negative correlation means two different things depending on whether the
+        # tuned arm is systematically shorter. If it is, the model learned brevity. If
+        # its mean length matches the baseline, the correlation is the judge's own
+        # conciseness preference acting within each comparison — which applies equally
+        # to both arms and so cannot inflate the win-rate.
+        if p5["corr_win_vs_length_delta"] < -0.1 and p5["length_ratio_tuned_over_base"] > 0.9:
+            add("  Read this together with the length ratio above. The tuned arm is *not* "
+                "systematically shorter, so this is not the model having learned brevity; "
+                "it is the judge rewarding whichever response is more concise on a given "
+                "ticket, a preference the rubric states explicitly and which is available "
+                "to both arms equally.")
+        # The training pairs' length skew and the tuned arm's length ratio are the two
+        # numbers that decide whether DPO learned length. They track each other in both
+        # versions; what changes is where they sit, so the conclusion is read off the
+        # data rather than fixed in the prose.
+        train_ratio = p5.get("training_pair_length_ratio") or (
+            p1p or {}).get("length_ratio_chosen_over_rejected")
+        if train_ratio:
+            arena_ratio = p5["length_ratio_tuned_over_base"]
+            add(f"- **The tuned arm's length ratio tracks the training pairs'.** In the "
+                f"preference pairs the chosen side was {train_ratio}x the length of the "
+                f"rejected side; the tuned arm now writes at {arena_ratio}x the baseline's "
+                "length.")
+            if train_ratio < 0.85:
+                add("  Those two ratios matching, both well below 1.0, is the clearest "
+                    "single piece of evidence that what DPO learned here was substantially "
+                    "*length*.\n")
+            else:
+                add("  With the training skew removed, both ratios sit near 1.0: there was "
+                    "no length preference left to learn, and the tuned model did not invent "
+                    "one. Whatever it learned, it was not brevity.\n")
         add("| category | n | W | T | L | win rate (adj) |")
         add("|---|---|---|---|---|---|")
         for c, row in p5.get("by_category", {}).items():
@@ -342,8 +399,11 @@ def build_report(reports_dir: Path, out: Path) -> Path:
                 f"{_pct(row['win_rate_adjusted'])} |")
         inc = p5.get("inconsistency_diagnosis") or {}
         if inc:
-            add("\n**Why order-inconsistency is high here (43.6%, against 15.9% in Phase 1 "
-                "labelling).** It is the judge behaving correctly, not failing:\n")
+            p1_inc = (p1p or {}).get("order_inconsistency_rate")
+            against = f", against {_pct(p1_inc)} in Phase 1 labelling" if p1_inc else ""
+            add(f"\n**Why order-inconsistency is higher here "
+                f"({_pct(p5['order_inconsistency_rate'])}{against}).** It is the judge "
+                "behaving correctly, not failing:\n")
             add("| verdicts | n | mean score gap | mean \\|length delta\\| |")
             add("|---|---|---|---|")
             add(f"| consistent across both orders | {inc['consistent_n']} | "
@@ -352,24 +412,55 @@ def build_report(reports_dir: Path, out: Path) -> Path:
             add(f"| flipped when the order swapped | {inc['inconsistent_n']} | "
                 f"{inc['mean_score_gap_inconsistent']} | "
                 f"{inc['mean_abs_length_delta_inconsistent']} chars |")
-            add("\nThe judge flips precisely where the two responses are near-equivalent — a "
-                "score gap of 0.3 out of 9. Phase 1 compared two deliberately different "
-                "prompting strategies; the arena compares a model with its own fine-tune. A "
-                "judge that stayed equally decisive as the arms converged would not be "
-                "tracking quality. Those flips are recorded as ties rather than resolved, so "
-                "they widen the interval instead of corrupting the result.")
+            add(f"\nThe judge flips precisely where the two responses are near-equivalent — a "
+                f"score gap of {inc['mean_score_gap_inconsistent']} out of 9, against "
+                f"{inc['mean_score_gap_consistent']} where it holds its verdict. Phase 1 "
+                "compared two deliberately different prompting strategies; the arena compares "
+                "a model with its own fine-tune. A judge that stayed equally decisive as the "
+                "arms converged would not be tracking quality. Those flips are recorded as "
+                "ties rather than resolved, so they widen the interval instead of corrupting "
+                "the result.")
         deg = p5.get("degeneracy_check") or {}
         if deg:
             add(f"\n**Degeneracy check**: {deg['tuned_under_60_chars']}/{deg['n']} tuned "
                 f"responses are under 60 characters ({deg['base_under_60_chars']}/{deg['n']} "
-                f"for the baseline) and {deg['tuned_empty']} are empty. The tuned model became "
-                "terser, not broken — which is what makes the brevity finding a real behaviour "
-                "change rather than a collapse.")
+                f"for the baseline) and {deg['tuned_empty']} are empty.")
+            # Terseness and collapse are indistinguishable in a win-rate, so which one
+            # this run shows depends on the floor count, not on the narrative.
+            if deg["tuned_under_60_chars"] > deg["base_under_60_chars"]:
+                add("  The tuned model became terser, not broken — which is what makes the "
+                    "brevity finding a real behaviour change rather than a collapse.")
+            else:
+                add("  The tuned model is no more likely than the baseline to bottom out, so "
+                    "nothing here is a length collapse dressed up as concision.")
         add("\n| arm | correctness | completeness | conciseness | tone | total |")
         add("|---|---|---|---|---|---|")
         for arm, row in p5.get("mean_scores", {}).items():
             add(f"| {arm} | {row['correctness']:.2f} | {row['completeness']:.2f} | "
                 f"{row['conciseness']:.2f} | {row['tone']:.2f} | {row['total']:.2f} |")
+
+        pt = p5.get("paired_tests") or {}
+        if pt:
+            add("\n### Paired per-dimension tests\n")
+            add("The win-rate above reduces each ticket to win/loss/tie and then drops the "
+                "ties, which on this data discards most of what was measured. These compare "
+                "the two arms on the *same* ticket, so ticket difficulty cancels rather than "
+                "becoming noise. Wilcoxon signed-rank (rubric scores are ordinal, not "
+                "continuous); the interval is a paired bootstrap over tickets.\n")
+            add("| dimension | mean diff (tuned − base) | 95% CI | p | pairs used | tied |")
+            add("|---|---|---|---|---|---|")
+            for d in ("correctness", "completeness", "conciseness", "tone", "total"):
+                r = pt.get(d)
+                if not r:
+                    continue
+                e = r["effect"]
+                star = " **" if r["significant_at_05"] else " "
+                add(f"| {d} | {e['mean_difference']:+.3f} | "
+                    f"[{e['ci95'][0]:+.3f}, {e['ci95'][1]:+.3f}] |{star}{r['p_value']:.4f}"
+                    f"{star.strip()} | {r['n_used']} | {r['n_zero']} |")
+            add("\n_`tied` counts tickets where both arms scored identically on that "
+                "dimension; signed-rank excludes them, so a dimension with most of its "
+                "pairs tied is being decided by a small minority of tickets._")
     else:
         add("_not run_\n")
 

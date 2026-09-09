@@ -137,6 +137,14 @@ The Phase 5 arena is built to make the number hard to inflate:
 - Wins are correlated against **response-length delta** — the reward-hacking check. A
   strongly negative correlation would mean the tuned arm wins by being terse, not by being
   right.
+- A **paired per-dimension test** (Wilcoxon signed-rank, with a paired bootstrap interval)
+  runs alongside the win-rate. The win/loss/tie reduction discards the per-ticket
+  magnitudes and then drops the ties; pairing each response against the other arm's answer
+  to the *same* ticket cancels ticket difficulty and uses what the reduction throws away.
+  It is the more sensitive test, which is what makes a null result from it worth something.
+- A run that loses judge calls **refuses to publish**. `attempted` and `judge_failures` are
+  written into the report, so a win-rate cannot be quoted without the completeness of the
+  run that produced it.
 
 Judge trustworthiness is measured, not assumed: an independent second frontier model
 re-labels a stratified sample of the same comparisons, reported as raw agreement **and**

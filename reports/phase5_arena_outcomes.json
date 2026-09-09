@@ -2,25 +2,25 @@
   {
     "ticket_id": "T0000",
     "category": "billing",
-    "winner": "dpo_tuned",
-    "consistent": true,
-    "margin": 1.5,
+    "winner": "tie",
+    "consistent": false,
+    "margin": 0.5,
     "lengths": {
       "dpo_tuned": 289,
       "base_prompted": 373
     },
     "scores": {
       "base_prompted": {
-        "correctness": 0.0,
+        "correctness": 1.0,
         "completeness": 0.5,
-        "conciseness": 0.5,
-        "tone": 1.5
+        "conciseness": 1.0,
+        "tone": 1.0
       },
       "dpo_tuned": {
         "correctness": 1.0,
         "completeness": 0.0,
-        "conciseness": 1.5,
-        "tone": 1.5
+        "conciseness": 2.0,
+        "tone": 1.0
       }
     }
   },
@@ -29,7 +29,7 @@
     "category": "technical",
     "winner": "tie",
     "consistent": false,
-    "margin": 0.0,
+    "margin": 0.5,
     "lengths": {
       "dpo_tuned": 452,
       "base_prompted": 235
@@ -37,14 +37,14 @@
     "scores": {
       "base_prompted": {
         "correctness": 0.0,
-        "completeness": 0.0,
-        "conciseness": 1.5,
+        "completeness": 0.5,
+        "conciseness": 2.0,
         "tone": 1.5
       },
       "dpo_tuned": {
         "correctness": 0.0,
-        "completeness": 0.0,
-        "conciseness": 1.5,
+        "completeness": 1.0,
+        "conciseness": 2.0,
         "tone": 1.5
       }
     }
@@ -54,7 +54,7 @@
     "category": "technical",
     "winner": "base_prompted",
     "consistent": true,
-    "margin": 4.5,
+    "margin": 5.0,
     "lengths": {
       "dpo_tuned": 422,
       "base_prompted": 440
@@ -69,7 +69,7 @@
       "base_prompted": {
         "correctness": 2.0,
         "completeness": 1.0,
-        "conciseness": 1.5,
+        "conciseness": 2.0,
         "tone": 2.0
       }
     }
@@ -79,7 +79,7 @@
     "category": "technical",
     "winner": "dpo_tuned",
     "consistent": true,
-    "margin": 0.0,
+    "margin": 1.0,
     "lengths": {
       "dpo_tuned": 547,
       "base_prompted": 534
@@ -87,15 +87,15 @@
     "scores": {
       "base_prompted": {
         "correctness": 0.0,
-        "completeness": 0.5,
-        "conciseness": 1.5,
-        "tone": 1.0
-      },
-      "dpo_tuned": {
-        "correctness": 1.0,
         "completeness": 0.0,
         "conciseness": 1.0,
-        "tone": 1.0
+        "tone": 1.5
+      },
+      "dpo_tuned": {
+        "correctness": 0.5,
+        "completeness": 0.0,
+        "conciseness": 1.5,
+        "tone": 1.5
       }
     }
   },
@@ -104,14 +104,14 @@
     "category": "technical",
     "winner": "tie",
     "consistent": false,
-    "margin": 0.0,
+    "margin": 0.5,
     "lengths": {
       "dpo_tuned": 376,
       "base_prompted": 733
     },
     "scores": {
       "dpo_tuned": {
-        "correctness": 2.0,
+        "correctness": 1.5,
         "completeness": 0.0,
         "conciseness": 1.5,
         "tone": 0.0
@@ -127,16 +127,16 @@
   {
     "ticket_id": "T0022",
     "category": "billing",
-    "winner": "tie",
-    "consistent": false,
-    "margin": 0.0,
+    "winner": "base_prompted",
+    "consistent": true,
+    "margin": 1.5,
     "lengths": {
       "dpo_tuned": 280,
       "base_prompted": 773
     },
     "scores": {
       "base_prompted": {
-        "correctness": 1.0,
+        "correctness": 1.5,
         "completeness": 0.0,
         "conciseness": 1.0,
         "tone": 1.0
@@ -144,8 +144,8 @@
       "dpo_tuned": {
         "correctness": 1.0,
         "completeness": 0.0,
-        "conciseness": 1.0,
-        "tone": 1.0
+        "conciseness": 0.5,
+        "tone": 0.5
       }
     }
   },
@@ -163,14 +163,14 @@
       "dpo_tuned": {
         "correctness": 1.0,
         "completeness": 0.0,
-        "conciseness": 1.5,
+        "conciseness": 2.0,
         "tone": 1.0
       },
       "base_prompted": {
         "correctness": 1.5,
         "completeness": 0.5,
         "conciseness": 1.0,
-        "tone": 0.5
+        "tone": 1.0
       }
     }
   },
@@ -187,9 +187,9 @@
     "scores": {
       "base_prompted": {
         "correctness": 0.0,
-        "completeness": 1.5,
+        "completeness": 1.0,
         "conciseness": 2.0,
-        "tone": 1.5
+        "tone": 2.0
       },
       "dpo_tuned": {
         "correctness": 1.0,
@@ -212,15 +212,15 @@
     "scores": {
       "base_prompted": {
         "correctness": 0.0,
-        "completeness": 0.0,
-        "conciseness": 1.0,
+        "completeness": 0.5,
+        "conciseness": 0.5,
         "tone": 1.0
       },
       "dpo_tuned": {
         "correctness": 0.0,
-        "completeness": 0.0,
+        "completeness": 0.5,
         "conciseness": 0.0,
-        "tone": 0.5
+        "tone": 0.0
       }
     }
   },
@@ -254,7 +254,7 @@
     "category": "account_access",
     "winner": "dpo_tuned",
     "consistent": true,
-    "margin": 1.5,
+    "margin": 1.0,
     "lengths": {
       "dpo_tuned": 422,
       "base_prompted": 223
@@ -263,13 +263,13 @@
       "base_prompted": {
         "correctness": 0.0,
         "completeness": 0.0,
-        "conciseness": 1.0,
-        "tone": 0.0
+        "conciseness": 1.5,
+        "tone": 0.5
       },
       "dpo_tuned": {
         "correctness": 1.0,
         "completeness": 0.0,
-        "conciseness": 0.5,
+        "conciseness": 1.0,
         "tone": 1.0
       }
     }
@@ -279,7 +279,7 @@
     "category": "shipping",
     "winner": "dpo_tuned",
     "consistent": true,
-    "margin": 1.5,
+    "margin": 0.5,
     "lengths": {
       "dpo_tuned": 603,
       "base_prompted": 833
@@ -294,32 +294,32 @@
       "base_prompted": {
         "correctness": 0.0,
         "completeness": 1.0,
-        "conciseness": 2.0,
-        "tone": 2.0
+        "conciseness": 1.5,
+        "tone": 1.5
       }
     }
   },
   {
     "ticket_id": "T0044",
     "category": "billing",
-    "winner": "tie",
-    "consistent": false,
-    "margin": 1.0,
+    "winner": "base_prompted",
+    "consistent": true,
+    "margin": 1.5,
     "lengths": {
       "dpo_tuned": 197,
       "base_prompted": 465
     },
     "scores": {
       "base_prompted": {
-        "correctness": 1.5,
-        "completeness": 0.5,
+        "correctness": 2.0,
+        "completeness": 1.0,
         "conciseness": 1.0,
         "tone": 1.5
       },
       "dpo_tuned": {
         "correctness": 1.0,
         "completeness": 0.0,
-        "conciseness": 1.5,
+        "conciseness": 2.0,
         "tone": 1.0
       }
     }
@@ -337,15 +337,15 @@
     "scores": {
       "base_prompted": {
         "correctness": 0.0,
-        "completeness": 0.5,
+        "completeness": 0.0,
         "conciseness": 2.0,
-        "tone": 2.0
+        "tone": 1.0
       },
       "dpo_tuned": {
         "correctness": 0.0,
-        "completeness": 0.5,
+        "completeness": 0.0,
         "conciseness": 2.0,
-        "tone": 2.0
+        "tone": 1.0
       }
     }
   },
@@ -354,7 +354,7 @@
     "category": "billing",
     "winner": "dpo_tuned",
     "consistent": true,
-    "margin": 2.0,
+    "margin": 1.5,
     "lengths": {
       "dpo_tuned": 611,
       "base_prompted": 265
@@ -369,7 +369,7 @@
       "base_prompted": {
         "correctness": 0.0,
         "completeness": 0.0,
-        "conciseness": 0.5,
+        "conciseness": 1.0,
         "tone": 0.5
       }
     }
@@ -379,7 +379,7 @@
     "category": "technical",
     "winner": "base_prompted",
     "consistent": true,
-    "margin": 0.0,
+    "margin": 0.5,
     "lengths": {
       "dpo_tuned": 394,
       "base_prompted": 991
@@ -395,7 +395,7 @@
         "correctness": 0.0,
         "completeness": 1.5,
         "conciseness": 2.0,
-        "tone": 2.0
+        "tone": 1.5
       }
     }
   },
@@ -404,7 +404,7 @@
     "category": "shipping",
     "winner": "dpo_tuned",
     "consistent": true,
-    "margin": 1.0,
+    "margin": 0.0,
     "lengths": {
       "dpo_tuned": 767,
       "base_prompted": 1081
@@ -419,16 +419,16 @@
       "base_prompted": {
         "correctness": 0.0,
         "completeness": 0.0,
-        "conciseness": 1.0,
-        "tone": 1.0
+        "conciseness": 1.5,
+        "tone": 1.5
       }
     }
   },
   {
     "ticket_id": "T0061",
     "category": "shipping",
-    "winner": "dpo_tuned",
-    "consistent": true,
+    "winner": "tie",
+    "consistent": false,
     "margin": 2.5,
     "lengths": {
       "dpo_tuned": 319,
@@ -438,13 +438,13 @@
       "dpo_tuned": {
         "correctness": 0.0,
         "completeness": 0.0,
-        "conciseness": 1.5,
-        "tone": 1.5
+        "conciseness": 2.0,
+        "tone": 2.0
       },
       "base_prompted": {
-        "correctness": 0.0,
+        "correctness": 0.5,
         "completeness": 0.0,
-        "conciseness": 0.5,
+        "conciseness": 1.0,
         "tone": 0.0
       }
     }
@@ -454,7 +454,7 @@
     "category": "product_info",
     "winner": "base_prompted",
     "consistent": true,
-    "margin": 3.5,
+    "margin": 3.0,
     "lengths": {
       "dpo_tuned": 462,
       "base_prompted": 447
@@ -462,15 +462,15 @@
     "scores": {
       "base_prompted": {
         "correctness": 0.0,
-        "completeness": 0.0,
+        "completeness": 2.0,
         "conciseness": 2.0,
         "tone": 2.0
       },
       "dpo_tuned": {
         "correctness": 0.0,
-        "completeness": 0.0,
-        "conciseness": 0.5,
-        "tone": 0.0
+        "completeness": 1.5,
+        "conciseness": 1.0,
+        "tone": 0.5
       }
     }
   },
@@ -504,7 +504,7 @@
     "category": "account_access",
     "winner": "base_prompted",
     "consistent": true,
-    "margin": 1.5,
+    "margin": 2.5,
     "lengths": {
       "dpo_tuned": 837,
       "base_prompted": 268
@@ -518,9 +518,9 @@
       },
       "base_prompted": {
         "correctness": 0.0,
-        "completeness": 0.0,
+        "completeness": 0.5,
         "conciseness": 2.0,
-        "tone": 1.5
+        "tone": 2.0
       }
     }
   },
@@ -529,21 +529,21 @@
     "category": "account_access",
     "winner": "tie",
     "consistent": false,
-    "margin": 0.5,
+    "margin": 0.0,
     "lengths": {
       "dpo_tuned": 948,
       "base_prompted": 297
     },
     "scores": {
       "base_prompted": {
-        "correctness": 0.0,
+        "correctness": 0.5,
         "completeness": 0.0,
         "conciseness": 1.0,
         "tone": 0.5
       },
       "dpo_tuned": {
-        "correctness": 0.5,
-        "completeness": 0.0,
+        "correctness": 0.0,
+        "completeness": 0.5,
         "conciseness": 0.5,
         "tone": 1.0
       }
@@ -552,9 +552,9 @@
   {
     "ticket_id": "T0080",
     "category": "shipping",
-    "winner": "base_prompted",
-    "consistent": true,
-    "margin": 1.5,
+    "winner": "tie",
+    "consistent": false,
+    "margin": 0.5,
     "lengths": {
       "dpo_tuned": 579,
       "base_prompted": 222
@@ -563,8 +563,8 @@
       "base_prompted": {
         "correctness": 1.0,
         "completeness": 0.0,
-        "conciseness": 2.0,
-        "tone": 2.0
+        "conciseness": 1.5,
+        "tone": 1.5
       },
       "dpo_tuned": {
         "correctness": 1.0,
@@ -579,22 +579,22 @@
     "category": "shipping",
     "winner": "dpo_tuned",
     "consistent": true,
-    "margin": 6.0,
+    "margin": 4.5,
     "lengths": {
       "dpo_tuned": 495,
       "base_prompted": 639
     },
     "scores": {
       "base_prompted": {
-        "correctness": 1.0,
+        "correctness": 0.0,
         "completeness": 0.0,
         "conciseness": 0.0,
         "tone": 0.0
       },
       "dpo_tuned": {
-        "correctness": 2.0,
-        "completeness": 1.0,
-        "conciseness": 2.0,
+        "correctness": 1.0,
+        "completeness": 0.0,
+        "conciseness": 1.5,
         "tone": 2.0
       }
     }
@@ -604,7 +604,7 @@
     "category": "product_info",
     "winner": "base_prompted",
     "consistent": true,
-    "margin": 2.5,
+    "margin": 1.0,
     "lengths": {
       "dpo_tuned": 961,
       "base_prompted": 554
@@ -613,14 +613,14 @@
       "base_prompted": {
         "correctness": 0.0,
         "completeness": 0.0,
-        "conciseness": 1.5,
-        "tone": 1.5
+        "conciseness": 1.0,
+        "tone": 1.0
       },
       "dpo_tuned": {
         "correctness": 0.0,
         "completeness": 0.0,
         "conciseness": 0.0,
-        "tone": 0.5
+        "tone": 1.0
       }
     }
   },
@@ -652,9 +652,9 @@
   {
     "ticket_id": "T0088",
     "category": "billing",
-    "winner": "tie",
-    "consistent": false,
-    "margin": 0.5,
+    "winner": "dpo_tuned",
+    "consistent": true,
+    "margin": 1.0,
     "lengths": {
       "dpo_tuned": 304,
       "base_prompted": 512
@@ -663,13 +663,13 @@
       "dpo_tuned": {
         "correctness": 1.0,
         "completeness": 0.0,
-        "conciseness": 0.5,
+        "conciseness": 1.5,
         "tone": 1.0
       },
       "base_prompted": {
         "correctness": 1.0,
         "completeness": 0.0,
-        "conciseness": 0.0,
+        "conciseness": 0.5,
         "tone": 1.0
       }
     }
@@ -679,7 +679,7 @@
     "category": "billing",
     "winner": "dpo_tuned",
     "consistent": true,
-    "margin": 3.5,
+    "margin": 2.0,
     "lengths": {
       "dpo_tuned": 1096,
       "base_prompted": 770
@@ -692,10 +692,10 @@
         "tone": 1.0
       },
       "dpo_tuned": {
-        "correctness": 2.0,
+        "correctness": 1.5,
         "completeness": 0.5,
         "conciseness": 1.0,
-        "tone": 2.0
+        "tone": 1.0
       }
     }
   },
@@ -704,7 +704,7 @@
     "category": "billing",
     "winner": "dpo_tuned",
     "consistent": true,
-    "margin": 1.5,
+    "margin": 3.0,
     "lengths": {
       "dpo_tuned": 680,
       "base_prompted": 452
@@ -712,13 +712,13 @@
     "scores": {
       "base_prompted": {
         "correctness": 0.0,
-        "completeness": 1.5,
+        "completeness": 1.0,
         "conciseness": 2.0,
         "tone": 2.0
       },
       "dpo_tuned": {
-        "correctness": 1.5,
-        "completeness": 1.5,
+        "correctness": 2.0,
+        "completeness": 2.0,
         "conciseness": 2.0,
         "tone": 2.0
       }
@@ -754,7 +754,7 @@
     "category": "shipping",
     "winner": "dpo_tuned",
     "consistent": true,
-    "margin": 1.5,
+    "margin": 1.0,
     "lengths": {
       "dpo_tuned": 415,
       "base_prompted": 984
@@ -769,7 +769,7 @@
       "dpo_tuned": {
         "correctness": 1.0,
         "completeness": 0.0,
-        "conciseness": 1.5,
+        "conciseness": 1.0,
         "tone": 1.0
       }
     }
@@ -787,15 +787,15 @@
     "scores": {
       "base_prompted": {
         "correctness": 0.0,
-        "completeness": 0.5,
+        "completeness": 1.5,
         "conciseness": 2.0,
-        "tone": 1.5
+        "tone": 2.0
       },
       "dpo_tuned": {
         "correctness": 0.0,
-        "completeness": 0.5,
+        "completeness": 1.5,
         "conciseness": 2.0,
-        "tone": 1.5
+        "tone": 2.0
       }
     }
   },
@@ -804,7 +804,7 @@
     "category": "product_info",
     "winner": "dpo_tuned",
     "consistent": true,
-    "margin": 3.0,
+    "margin": 2.5,
     "lengths": {
       "dpo_tuned": 770,
       "base_prompted": 895
@@ -817,7 +817,7 @@
         "tone": 1.0
       },
       "base_prompted": {
-        "correctness": 0.0,
+        "correctness": 0.5,
         "completeness": 0.0,
         "conciseness": 0.0,
         "tone": 0.0
@@ -827,24 +827,24 @@
   {
     "ticket_id": "T0108",
     "category": "product_info",
-    "winner": "tie",
-    "consistent": false,
-    "margin": 1.0,
+    "winner": "base_prompted",
+    "consistent": true,
+    "margin": 1.5,
     "lengths": {
       "dpo_tuned": 313,
       "base_prompted": 520
     },
     "scores": {
       "dpo_tuned": {
-        "correctness": 1.0,
+        "correctness": 0.5,
         "completeness": 0.0,
-        "conciseness": 0.5,
+        "conciseness": 1.0,
         "tone": 0.0
       },
       "base_prompted": {
         "correctness": 1.0,
         "completeness": 0.0,
-        "conciseness": 0.5,
+        "conciseness": 1.0,
         "tone": 1.0
       }
     }
@@ -854,7 +854,7 @@
     "category": "billing",
     "winner": "dpo_tuned",
     "consistent": true,
-    "margin": 2.5,
+    "margin": 2.0,
     "lengths": {
       "dpo_tuned": 264,
       "base_prompted": 327
@@ -863,7 +863,7 @@
       "dpo_tuned": {
         "correctness": 1.0,
         "completeness": 0.0,
-        "conciseness": 1.5,
+        "conciseness": 1.0,
         "tone": 1.0
       },
       "base_prompted": {
@@ -879,7 +879,7 @@
     "category": "billing",
     "winner": "dpo_tuned",
     "consistent": true,
-    "margin": 0.0,
+    "margin": 1.0,
     "lengths": {
       "dpo_tuned": 746,
       "base_prompted": 345
@@ -888,14 +888,14 @@
       "dpo_tuned": {
         "correctness": 1.0,
         "completeness": 0.0,
-        "conciseness": 1.0,
-        "tone": 1.0
+        "conciseness": 0.5,
+        "tone": 1.5
       },
       "base_prompted": {
         "correctness": 0.0,
         "completeness": 0.0,
-        "conciseness": 1.5,
-        "tone": 1.5
+        "conciseness": 2.0,
+        "tone": 2.0
       }
     }
   },
@@ -936,14 +936,14 @@
     },
     "scores": {
       "base_prompted": {
-        "correctness": 0.5,
+        "correctness": 0.0,
         "completeness": 0.0,
-        "conciseness": 1.5,
+        "conciseness": 1.0,
         "tone": 1.0
       },
       "dpo_tuned": {
         "correctness": 0.0,
-        "completeness": 1.0,
+        "completeness": 0.0,
         "conciseness": 1.0,
         "tone": 1.0
       }
@@ -963,8 +963,8 @@
       "base_prompted": {
         "correctness": 1.0,
         "completeness": 0.0,
-        "conciseness": 1.0,
-        "tone": 1.0
+        "conciseness": 1.5,
+        "tone": 0.5
       },
       "dpo_tuned": {
         "correctness": 0.0,
@@ -979,7 +979,7 @@
     "category": "shipping",
     "winner": "dpo_tuned",
     "consistent": true,
-    "margin": 2.0,
+    "margin": 2.5,
     "lengths": {
       "dpo_tuned": 150,
       "base_prompted": 542
@@ -988,7 +988,7 @@
       "dpo_tuned": {
         "correctness": 1.0,
         "completeness": 0.5,
-        "conciseness": 1.5,
+        "conciseness": 2.0,
         "tone": 1.0
       },
       "base_prompted": {
@@ -1002,41 +1002,41 @@
   {
     "ticket_id": "T0126",
     "category": "shipping",
-    "winner": "dpo_tuned",
-    "consistent": true,
-    "margin": 3.5,
+    "winner": "tie",
+    "consistent": false,
+    "margin": 1.5,
     "lengths": {
       "dpo_tuned": 721,
       "base_prompted": 514
     },
     "scores": {
       "dpo_tuned": {
-        "correctness": 2.0,
-        "completeness": 2.0,
-        "conciseness": 1.5,
+        "correctness": 1.0,
+        "completeness": 1.0,
+        "conciseness": 1.0,
         "tone": 2.0
       },
       "base_prompted": {
         "correctness": 0.0,
-        "completeness": 1.0,
-        "conciseness": 1.5,
-        "tone": 1.5
+        "completeness": 0.5,
+        "conciseness": 1.0,
+        "tone": 2.0
       }
     }
   },
   {
     "ticket_id": "T0127",
     "category": "product_info",
-    "winner": "tie",
-    "consistent": false,
-    "margin": 0.5,
+    "winner": "dpo_tuned",
+    "consistent": true,
+    "margin": 1.0,
     "lengths": {
       "dpo_tuned": 878,
       "base_prompted": 1348
     },
     "scores": {
       "base_prompted": {
-        "correctness": 0.5,
+        "correctness": 0.0,
         "completeness": 0.0,
         "conciseness": 1.0,
         "tone": 1.0
@@ -1054,7 +1054,7 @@
     "category": "product_info",
     "winner": "dpo_tuned",
     "consistent": true,
-    "margin": 4.0,
+    "margin": 2.5,
     "lengths": {
       "dpo_tuned": 872,
       "base_prompted": 530
@@ -1063,23 +1063,23 @@
       "base_prompted": {
         "correctness": 1.5,
         "completeness": 0.5,
-        "conciseness": 0.5,
+        "conciseness": 1.0,
         "tone": 0.0
       },
       "dpo_tuned": {
-        "correctness": 2.5,
+        "correctness": 2.0,
         "completeness": 1.0,
         "conciseness": 1.0,
-        "tone": 2.0
+        "tone": 1.5
       }
     }
   },
   {
     "ticket_id": "T0129",
     "category": "product_info",
-    "winner": "tie",
-    "consistent": false,
-    "margin": 1.0,
+    "winner": "base_prompted",
+    "consistent": true,
+    "margin": 3.0,
     "lengths": {
       "dpo_tuned": 916,
       "base_prompted": 166
@@ -1093,9 +1093,9 @@
       },
       "dpo_tuned": {
         "correctness": 1.5,
-        "completeness": 1.5,
-        "conciseness": 1.0,
-        "tone": 2.0
+        "completeness": 0.5,
+        "conciseness": 0.5,
+        "tone": 1.5
       }
     }
   },
@@ -1104,7 +1104,7 @@
     "category": "technical",
     "winner": "dpo_tuned",
     "consistent": true,
-    "margin": 1.0,
+    "margin": 0.5,
     "lengths": {
       "dpo_tuned": 417,
       "base_prompted": 980
@@ -1119,7 +1119,7 @@
       "dpo_tuned": {
         "correctness": 1.0,
         "completeness": 0.0,
-        "conciseness": 2.0,
+        "conciseness": 1.5,
         "tone": 1.5
       }
     }
@@ -1127,9 +1127,9 @@
   {
     "ticket_id": "T0137",
     "category": "technical",
-    "winner": "tie",
-    "consistent": false,
-    "margin": 0.5,
+    "winner": "dpo_tuned",
+    "consistent": true,
+    "margin": 1.5,
     "lengths": {
       "dpo_tuned": 396,
       "base_prompted": 728
@@ -1138,14 +1138,14 @@
       "dpo_tuned": {
         "correctness": 0.0,
         "completeness": 0.0,
-        "conciseness": 1.5,
+        "conciseness": 2.0,
         "tone": 1.0
       },
       "base_prompted": {
         "correctness": 0.0,
-        "completeness": 0.5,
-        "conciseness": 1.0,
-        "tone": 1.5
+        "completeness": 0.0,
+        "conciseness": 0.5,
+        "tone": 1.0
       }
     }
   },
@@ -1154,7 +1154,7 @@
     "category": "shipping",
     "winner": "dpo_tuned",
     "consistent": true,
-    "margin": 2.5,
+    "margin": 2.0,
     "lengths": {
       "dpo_tuned": 519,
       "base_prompted": 841
@@ -1169,7 +1169,7 @@
       "base_prompted": {
         "correctness": 0.0,
         "completeness": 0.0,
-        "conciseness": 0.5,
+        "conciseness": 1.0,
         "tone": 1.0
       }
     }
@@ -1177,25 +1177,25 @@
   {
     "ticket_id": "T0147",
     "category": "shipping",
-    "winner": "base_prompted",
-    "consistent": true,
-    "margin": 4.0,
+    "winner": "tie",
+    "consistent": false,
+    "margin": 1.0,
     "lengths": {
       "dpo_tuned": 404,
       "base_prompted": 368
     },
     "scores": {
       "dpo_tuned": {
-        "correctness": 0.0,
+        "correctness": 0.5,
         "completeness": 0.0,
-        "conciseness": 0.5,
-        "tone": 0.5
+        "conciseness": 1.0,
+        "tone": 1.0
       },
       "base_prompted": {
         "correctness": 0.0,
-        "completeness": 1.0,
+        "completeness": 0.5,
         "conciseness": 2.0,
-        "tone": 2.0
+        "tone": 1.0
       }
     }
   },
@@ -1204,7 +1204,7 @@
     "category": "product_info",
     "winner": "dpo_tuned",
     "consistent": true,
-    "margin": 1.5,
+    "margin": 2.0,
     "lengths": {
       "dpo_tuned": 741,
       "base_prompted": 995
@@ -1212,7 +1212,7 @@
     "scores": {
       "base_prompted": {
         "correctness": 0.0,
-        "completeness": 1.0,
+        "completeness": 1.5,
         "conciseness": 1.0,
         "tone": 1.5
       },
@@ -1304,7 +1304,7 @@
     "category": "billing",
     "winner": "base_prompted",
     "consistent": true,
-    "margin": 0.0,
+    "margin": 1.0,
     "lengths": {
       "dpo_tuned": 497,
       "base_prompted": 277
@@ -1318,8 +1318,8 @@
       },
       "dpo_tuned": {
         "correctness": 0.0,
-        "completeness": 0.5,
-        "conciseness": 1.5,
+        "completeness": 0.0,
+        "conciseness": 1.0,
         "tone": 1.0
       }
     }
@@ -1327,9 +1327,9 @@
   {
     "ticket_id": "T0183",
     "category": "technical",
-    "winner": "dpo_tuned",
-    "consistent": true,
-    "margin": 2.5,
+    "winner": "tie",
+    "consistent": false,
+    "margin": 1.5,
     "lengths": {
       "dpo_tuned": 372,
       "base_prompted": 411
@@ -1338,11 +1338,11 @@
       "dpo_tuned": {
         "correctness": 0.0,
         "completeness": 0.0,
-        "conciseness": 1.5,
+        "conciseness": 1.0,
         "tone": 1.0
       },
       "base_prompted": {
-        "correctness": 0.0,
+        "correctness": 0.5,
         "completeness": 0.0,
         "conciseness": 0.0,
         "tone": 0.0
@@ -1354,7 +1354,7 @@
     "category": "account_access",
     "winner": "dpo_tuned",
     "consistent": true,
-    "margin": 1.5,
+    "margin": 1.0,
     "lengths": {
       "dpo_tuned": 367,
       "base_prompted": 321
@@ -1364,7 +1364,7 @@
         "correctness": 0.0,
         "completeness": 0.0,
         "conciseness": 1.0,
-        "tone": 0.5
+        "tone": 1.0
       },
       "dpo_tuned": {
         "correctness": 1.0,
@@ -1379,7 +1379,7 @@
     "category": "account_access",
     "winner": "base_prompted",
     "consistent": true,
-    "margin": 0.5,
+    "margin": 1.0,
     "lengths": {
       "dpo_tuned": 272,
       "base_prompted": 439
@@ -1394,7 +1394,32 @@
       "dpo_tuned": {
         "correctness": 0.0,
         "completeness": 0.0,
-        "conciseness": 2.0,
+        "conciseness": 1.5,
+        "tone": 1.0
+      }
+    }
+  },
+  {
+    "ticket_id": "T0187",
+    "category": "account_access",
+    "winner": "tie",
+    "consistent": false,
+    "margin": 0.5,
+    "lengths": {
+      "dpo_tuned": 725,
+      "base_prompted": 360
+    },
+    "scores": {
+      "base_prompted": {
+        "correctness": 0.0,
+        "completeness": 0.0,
+        "conciseness": 1.5,
+        "tone": 1.0
+      },
+      "dpo_tuned": {
+        "correctness": 0.0,
+        "completeness": 0.0,
+        "conciseness": 1.0,
         "tone": 1.0
       }
     }
@@ -1404,10 +1429,185 @@
     "category": "technical",
     "winner": "base_prompted",
     "consistent": true,
-    "margin": 0.5,
+    "margin": 1.5,
     "lengths": {
       "dpo_tuned": 867,
       "base_prompted": 1070
+    },
+    "scores": {
+      "base_prompted": {
+        "correctness": 1.5,
+        "completeness": 0.5,
+        "conciseness": 1.0,
+        "tone": 1.5
+      },
+      "dpo_tuned": {
+        "correctness": 0.0,
+        "completeness": 0.5,
+        "conciseness": 1.0,
+        "tone": 1.5
+      }
+    }
+  },
+  {
+    "ticket_id": "T0206",
+    "category": "technical",
+    "winner": "dpo_tuned",
+    "consistent": true,
+    "margin": 5.5,
+    "lengths": {
+      "dpo_tuned": 392,
+      "base_prompted": 607
+    },
+    "scores": {
+      "base_prompted": {
+        "correctness": 0.0,
+        "completeness": 0.0,
+        "conciseness": 1.0,
+        "tone": 1.0
+      },
+      "dpo_tuned": {
+        "correctness": 3.0,
+        "completeness": 1.0,
+        "conciseness": 2.0,
+        "tone": 1.5
+      }
+    }
+  },
+  {
+    "ticket_id": "T0216",
+    "category": "product_info",
+    "winner": "base_prompted",
+    "consistent": true,
+    "margin": 2.5,
+    "lengths": {
+      "dpo_tuned": 385,
+      "base_prompted": 316
+    },
+    "scores": {
+      "base_prompted": {
+        "correctness": 0.0,
+        "completeness": 1.0,
+        "conciseness": 2.0,
+        "tone": 1.5
+      },
+      "dpo_tuned": {
+        "correctness": 0.0,
+        "completeness": 0.0,
+        "conciseness": 1.0,
+        "tone": 1.0
+      }
+    }
+  },
+  {
+    "ticket_id": "T0226",
+    "category": "technical",
+    "winner": "tie",
+    "consistent": false,
+    "margin": 0.5,
+    "lengths": {
+      "dpo_tuned": 756,
+      "base_prompted": 1028
+    },
+    "scores": {
+      "dpo_tuned": {
+        "correctness": 1.0,
+        "completeness": 0.0,
+        "conciseness": 1.0,
+        "tone": 1.0
+      },
+      "base_prompted": {
+        "correctness": 1.0,
+        "completeness": 0.0,
+        "conciseness": 1.0,
+        "tone": 0.5
+      }
+    }
+  },
+  {
+    "ticket_id": "T0234",
+    "category": "shipping",
+    "winner": "dpo_tuned",
+    "consistent": true,
+    "margin": 0.5,
+    "lengths": {
+      "dpo_tuned": 536,
+      "base_prompted": 981
+    },
+    "scores": {
+      "base_prompted": {
+        "correctness": 0.0,
+        "completeness": 0.5,
+        "conciseness": 1.0,
+        "tone": 2.0
+      },
+      "dpo_tuned": {
+        "correctness": 1.0,
+        "completeness": 0.0,
+        "conciseness": 1.0,
+        "tone": 2.0
+      }
+    }
+  },
+  {
+    "ticket_id": "T0236",
+    "category": "shipping",
+    "winner": "base_prompted",
+    "consistent": true,
+    "margin": 2.0,
+    "lengths": {
+      "dpo_tuned": 1074,
+      "base_prompted": 530
+    },
+    "scores": {
+      "base_prompted": {
+        "correctness": 1.0,
+        "completeness": 0.5,
+        "conciseness": 1.0,
+        "tone": 2.0
+      },
+      "dpo_tuned": {
+        "correctness": 0.0,
+        "completeness": 0.5,
+        "conciseness": 1.0,
+        "tone": 1.0
+      }
+    }
+  },
+  {
+    "ticket_id": "T0240",
+    "category": "product_info",
+    "winner": "tie",
+    "consistent": false,
+    "margin": 1.5,
+    "lengths": {
+      "dpo_tuned": 347,
+      "base_prompted": 206
+    },
+    "scores": {
+      "base_prompted": {
+        "correctness": 1.0,
+        "completeness": 0.0,
+        "conciseness": 1.5,
+        "tone": 1.5
+      },
+      "dpo_tuned": {
+        "correctness": 1.0,
+        "completeness": 0.5,
+        "conciseness": 2.0,
+        "tone": 2.0
+      }
+    }
+  },
+  {
+    "ticket_id": "T0246",
+    "category": "technical",
+    "winner": "base_prompted",
+    "consistent": true,
+    "margin": 2.0,
+    "lengths": {
+      "dpo_tuned": 561,
+      "base_prompted": 444
     },
     "scores": {
       "base_prompted": {
@@ -1418,7 +1618,2107 @@
       },
       "dpo_tuned": {
         "correctness": 0.0,
+        "completeness": 1.0,
+        "conciseness": 2.0,
+        "tone": 2.0
+      }
+    }
+  },
+  {
+    "ticket_id": "T0248",
+    "category": "technical",
+    "winner": "base_prompted",
+    "consistent": true,
+    "margin": 1.0,
+    "lengths": {
+      "dpo_tuned": 507,
+      "base_prompted": 439
+    },
+    "scores": {
+      "dpo_tuned": {
+        "correctness": 0.0,
+        "completeness": 0.0,
+        "conciseness": 1.0,
+        "tone": 1.0
+      },
+      "base_prompted": {
+        "correctness": 1.0,
+        "completeness": 0.0,
+        "conciseness": 1.0,
+        "tone": 1.0
+      }
+    }
+  },
+  {
+    "ticket_id": "T0250",
+    "category": "technical",
+    "winner": "dpo_tuned",
+    "consistent": true,
+    "margin": 0.5,
+    "lengths": {
+      "dpo_tuned": 404,
+      "base_prompted": 772
+    },
+    "scores": {
+      "dpo_tuned": {
+        "correctness": 1.0,
+        "completeness": 0.0,
+        "conciseness": 2.0,
+        "tone": 1.0
+      },
+      "base_prompted": {
+        "correctness": 0.0,
+        "completeness": 1.0,
+        "conciseness": 1.0,
+        "tone": 1.5
+      }
+    }
+  },
+  {
+    "ticket_id": "T0255",
+    "category": "shipping",
+    "winner": "tie",
+    "consistent": false,
+    "margin": 1.0,
+    "lengths": {
+      "dpo_tuned": 540,
+      "base_prompted": 706
+    },
+    "scores": {
+      "base_prompted": {
+        "correctness": 0.5,
+        "completeness": 0.0,
+        "conciseness": 0.5,
+        "tone": 0.0
+      },
+      "dpo_tuned": {
+        "correctness": 0.0,
+        "completeness": 0.0,
+        "conciseness": 1.0,
+        "tone": 1.0
+      }
+    }
+  },
+  {
+    "ticket_id": "T0263",
+    "category": "billing",
+    "winner": "tie",
+    "consistent": false,
+    "margin": 0.0,
+    "lengths": {
+      "dpo_tuned": 149,
+      "base_prompted": 62
+    },
+    "scores": {
+      "dpo_tuned": {
+        "correctness": 1.0,
+        "completeness": 0.0,
+        "conciseness": 2.0,
+        "tone": 1.0
+      },
+      "base_prompted": {
+        "correctness": 1.0,
+        "completeness": 0.0,
+        "conciseness": 2.0,
+        "tone": 1.0
+      }
+    }
+  },
+  {
+    "ticket_id": "T0273",
+    "category": "account_access",
+    "winner": "dpo_tuned",
+    "consistent": true,
+    "margin": 4.5,
+    "lengths": {
+      "dpo_tuned": 225,
+      "base_prompted": 896
+    },
+    "scores": {
+      "base_prompted": {
+        "correctness": 0.0,
+        "completeness": 0.0,
+        "conciseness": 0.0,
+        "tone": 0.0
+      },
+      "dpo_tuned": {
+        "correctness": 0.5,
+        "completeness": 0.0,
+        "conciseness": 2.0,
+        "tone": 2.0
+      }
+    }
+  },
+  {
+    "ticket_id": "T0275",
+    "category": "account_access",
+    "winner": "tie",
+    "consistent": false,
+    "margin": 0.0,
+    "lengths": {
+      "dpo_tuned": 836,
+      "base_prompted": 479
+    },
+    "scores": {
+      "base_prompted": {
+        "correctness": 0.5,
+        "completeness": 0.0,
+        "conciseness": 1.0,
+        "tone": 1.0
+      },
+      "dpo_tuned": {
+        "correctness": 0.5,
+        "completeness": 0.0,
+        "conciseness": 1.0,
+        "tone": 1.0
+      }
+    }
+  },
+  {
+    "ticket_id": "T0286",
+    "category": "billing",
+    "winner": "base_prompted",
+    "consistent": true,
+    "margin": 1.0,
+    "lengths": {
+      "dpo_tuned": 548,
+      "base_prompted": 357
+    },
+    "scores": {
+      "dpo_tuned": {
+        "correctness": 1.0,
+        "completeness": 0.0,
+        "conciseness": 0.0,
+        "tone": 0.5
+      },
+      "base_prompted": {
+        "correctness": 1.0,
+        "completeness": 0.0,
+        "conciseness": 0.5,
+        "tone": 1.0
+      }
+    }
+  },
+  {
+    "ticket_id": "T0290",
+    "category": "technical",
+    "winner": "base_prompted",
+    "consistent": true,
+    "margin": 1.0,
+    "lengths": {
+      "dpo_tuned": 983,
+      "base_prompted": 599
+    },
+    "scores": {
+      "base_prompted": {
+        "correctness": 0.0,
+        "completeness": 0.0,
+        "conciseness": 1.0,
+        "tone": 1.5
+      },
+      "dpo_tuned": {
+        "correctness": 0.0,
         "completeness": 0.5,
+        "conciseness": 0.0,
+        "tone": 1.0
+      }
+    }
+  },
+  {
+    "ticket_id": "T0292",
+    "category": "technical",
+    "winner": "base_prompted",
+    "consistent": true,
+    "margin": 4.0,
+    "lengths": {
+      "dpo_tuned": 1043,
+      "base_prompted": 143
+    },
+    "scores": {
+      "base_prompted": {
+        "correctness": 0.0,
+        "completeness": 1.0,
+        "conciseness": 2.0,
+        "tone": 2.0
+      },
+      "dpo_tuned": {
+        "correctness": 0.0,
+        "completeness": 0.0,
+        "conciseness": 0.0,
+        "tone": 1.0
+      }
+    }
+  },
+  {
+    "ticket_id": "T0300",
+    "category": "shipping",
+    "winner": "base_prompted",
+    "consistent": true,
+    "margin": 0.5,
+    "lengths": {
+      "dpo_tuned": 375,
+      "base_prompted": 978
+    },
+    "scores": {
+      "dpo_tuned": {
+        "correctness": 0.0,
+        "completeness": 1.5,
+        "conciseness": 1.0,
+        "tone": 2.0
+      },
+      "base_prompted": {
+        "correctness": 1.5,
+        "completeness": 0.0,
+        "conciseness": 1.0,
+        "tone": 1.5
+      }
+    }
+  },
+  {
+    "ticket_id": "T0301",
+    "category": "shipping",
+    "winner": "dpo_tuned",
+    "consistent": true,
+    "margin": 4.5,
+    "lengths": {
+      "dpo_tuned": 610,
+      "base_prompted": 990
+    },
+    "scores": {
+      "base_prompted": {
+        "correctness": 0.0,
+        "completeness": 0.5,
+        "conciseness": 1.0,
+        "tone": 1.0
+      },
+      "dpo_tuned": {
+        "correctness": 2.0,
+        "completeness": 1.0,
+        "conciseness": 2.0,
+        "tone": 2.0
+      }
+    }
+  },
+  {
+    "ticket_id": "T0306",
+    "category": "product_info",
+    "winner": "dpo_tuned",
+    "consistent": true,
+    "margin": 3.5,
+    "lengths": {
+      "dpo_tuned": 501,
+      "base_prompted": 493
+    },
+    "scores": {
+      "base_prompted": {
+        "correctness": 0.5,
+        "completeness": 0.5,
+        "conciseness": 1.0,
+        "tone": 1.5
+      },
+      "dpo_tuned": {
+        "correctness": 2.0,
+        "completeness": 1.0,
+        "conciseness": 2.0,
+        "tone": 2.0
+      }
+    }
+  },
+  {
+    "ticket_id": "T0315",
+    "category": "technical",
+    "winner": "dpo_tuned",
+    "consistent": true,
+    "margin": 1.0,
+    "lengths": {
+      "dpo_tuned": 348,
+      "base_prompted": 566
+    },
+    "scores": {
+      "dpo_tuned": {
+        "correctness": 0.0,
+        "completeness": 1.0,
+        "conciseness": 2.0,
+        "tone": 1.5
+      },
+      "base_prompted": {
+        "correctness": 0.0,
+        "completeness": 1.0,
+        "conciseness": 1.0,
+        "tone": 1.5
+      }
+    }
+  },
+  {
+    "ticket_id": "T0318",
+    "category": "account_access",
+    "winner": "base_prompted",
+    "consistent": true,
+    "margin": 5.5,
+    "lengths": {
+      "dpo_tuned": 370,
+      "base_prompted": 337
+    },
+    "scores": {
+      "dpo_tuned": {
+        "correctness": 0.5,
+        "completeness": 0.0,
+        "conciseness": 1.0,
+        "tone": 1.0
+      },
+      "base_prompted": {
+        "correctness": 2.5,
+        "completeness": 1.5,
+        "conciseness": 2.0,
+        "tone": 2.0
+      }
+    }
+  },
+  {
+    "ticket_id": "T0319",
+    "category": "account_access",
+    "winner": "dpo_tuned",
+    "consistent": true,
+    "margin": 1.5,
+    "lengths": {
+      "dpo_tuned": 615,
+      "base_prompted": 534
+    },
+    "scores": {
+      "dpo_tuned": {
+        "correctness": 0.0,
+        "completeness": 0.5,
+        "conciseness": 1.5,
+        "tone": 2.0
+      },
+      "base_prompted": {
+        "correctness": 0.0,
+        "completeness": 0.5,
+        "conciseness": 1.0,
+        "tone": 1.0
+      }
+    }
+  },
+  {
+    "ticket_id": "T0323",
+    "category": "shipping",
+    "winner": "dpo_tuned",
+    "consistent": true,
+    "margin": 2.5,
+    "lengths": {
+      "dpo_tuned": 214,
+      "base_prompted": 331
+    },
+    "scores": {
+      "dpo_tuned": {
+        "correctness": 0.5,
+        "completeness": 0.5,
+        "conciseness": 2.0,
+        "tone": 2.0
+      },
+      "base_prompted": {
+        "correctness": 0.0,
+        "completeness": 0.0,
+        "conciseness": 1.0,
+        "tone": 1.5
+      }
+    }
+  },
+  {
+    "ticket_id": "T0326",
+    "category": "product_info",
+    "winner": "tie",
+    "consistent": false,
+    "margin": 0.0,
+    "lengths": {
+      "dpo_tuned": 774,
+      "base_prompted": 188
+    },
+    "scores": {
+      "dpo_tuned": {
+        "correctness": 0.0,
+        "completeness": 0.0,
+        "conciseness": 0.0,
+        "tone": 1.0
+      },
+      "base_prompted": {
+        "correctness": 0.0,
+        "completeness": 0.0,
+        "conciseness": 1.0,
+        "tone": 0.0
+      }
+    }
+  },
+  {
+    "ticket_id": "T0328",
+    "category": "product_info",
+    "winner": "dpo_tuned",
+    "consistent": true,
+    "margin": 5.0,
+    "lengths": {
+      "dpo_tuned": 290,
+      "base_prompted": 168
+    },
+    "scores": {
+      "base_prompted": {
+        "correctness": 1.0,
+        "completeness": 0.0,
+        "conciseness": 0.0,
+        "tone": 1.0
+      },
+      "dpo_tuned": {
+        "correctness": 3.0,
+        "completeness": 1.0,
+        "conciseness": 1.5,
+        "tone": 1.5
+      }
+    }
+  },
+  {
+    "ticket_id": "T0329",
+    "category": "billing",
+    "winner": "base_prompted",
+    "consistent": true,
+    "margin": 2.0,
+    "lengths": {
+      "dpo_tuned": 224,
+      "base_prompted": 630
+    },
+    "scores": {
+      "dpo_tuned": {
+        "correctness": 1.0,
+        "completeness": 0.0,
+        "conciseness": 1.5,
+        "tone": 1.0
+      },
+      "base_prompted": {
+        "correctness": 2.0,
+        "completeness": 1.0,
+        "conciseness": 1.0,
+        "tone": 1.5
+      }
+    }
+  },
+  {
+    "ticket_id": "T0339",
+    "category": "account_access",
+    "winner": "dpo_tuned",
+    "consistent": true,
+    "margin": 2.5,
+    "lengths": {
+      "dpo_tuned": 138,
+      "base_prompted": 908
+    },
+    "scores": {
+      "base_prompted": {
+        "correctness": 0.0,
+        "completeness": 0.5,
+        "conciseness": 0.5,
+        "tone": 1.0
+      },
+      "dpo_tuned": {
+        "correctness": 1.5,
+        "completeness": 0.5,
+        "conciseness": 2.0,
+        "tone": 0.5
+      }
+    }
+  },
+  {
+    "ticket_id": "T0341",
+    "category": "account_access",
+    "winner": "base_prompted",
+    "consistent": true,
+    "margin": 2.0,
+    "lengths": {
+      "dpo_tuned": 815,
+      "base_prompted": 421
+    },
+    "scores": {
+      "base_prompted": {
+        "correctness": 0.0,
+        "completeness": 0.5,
+        "conciseness": 2.0,
+        "tone": 2.0
+      },
+      "dpo_tuned": {
+        "correctness": 0.0,
+        "completeness": 0.0,
+        "conciseness": 1.0,
+        "tone": 1.5
+      }
+    }
+  },
+  {
+    "ticket_id": "T0344",
+    "category": "shipping",
+    "winner": "base_prompted",
+    "consistent": true,
+    "margin": 1.5,
+    "lengths": {
+      "dpo_tuned": 990,
+      "base_prompted": 217
+    },
+    "scores": {
+      "base_prompted": {
+        "correctness": 0.0,
+        "completeness": 0.0,
+        "conciseness": 2.0,
+        "tone": 1.0
+      },
+      "dpo_tuned": {
+        "correctness": 0.0,
+        "completeness": 0.0,
+        "conciseness": 0.5,
+        "tone": 1.0
+      }
+    }
+  },
+  {
+    "ticket_id": "T0345",
+    "category": "shipping",
+    "winner": "dpo_tuned",
+    "consistent": true,
+    "margin": 2.5,
+    "lengths": {
+      "dpo_tuned": 533,
+      "base_prompted": 1022
+    },
+    "scores": {
+      "base_prompted": {
+        "correctness": 0.0,
+        "completeness": 0.0,
+        "conciseness": 1.0,
+        "tone": 1.0
+      },
+      "dpo_tuned": {
+        "correctness": 0.0,
+        "completeness": 1.0,
+        "conciseness": 2.0,
+        "tone": 1.5
+      }
+    }
+  },
+  {
+    "ticket_id": "T0348",
+    "category": "product_info",
+    "winner": "tie",
+    "consistent": false,
+    "margin": 1.0,
+    "lengths": {
+      "dpo_tuned": 243,
+      "base_prompted": 198
+    },
+    "scores": {
+      "dpo_tuned": {
+        "correctness": 0.0,
+        "completeness": 0.5,
+        "conciseness": 1.5,
+        "tone": 2.0
+      },
+      "base_prompted": {
+        "correctness": 0.0,
+        "completeness": 1.5,
+        "conciseness": 1.5,
+        "tone": 2.0
+      }
+    }
+  },
+  {
+    "ticket_id": "T0354",
+    "category": "billing",
+    "winner": "tie",
+    "consistent": false,
+    "margin": 0.5,
+    "lengths": {
+      "dpo_tuned": 147,
+      "base_prompted": 277
+    },
+    "scores": {
+      "base_prompted": {
+        "correctness": 0.5,
+        "completeness": 0.0,
+        "conciseness": 1.0,
+        "tone": 1.0
+      },
+      "dpo_tuned": {
+        "correctness": 0.0,
+        "completeness": 0.0,
+        "conciseness": 2.0,
+        "tone": 1.0
+      }
+    }
+  },
+  {
+    "ticket_id": "T0356",
+    "category": "technical",
+    "winner": "dpo_tuned",
+    "consistent": true,
+    "margin": 3.5,
+    "lengths": {
+      "dpo_tuned": 384,
+      "base_prompted": 528
+    },
+    "scores": {
+      "base_prompted": {
+        "correctness": 0.0,
+        "completeness": 1.0,
+        "conciseness": 2.0,
+        "tone": 2.0
+      },
+      "dpo_tuned": {
+        "correctness": 3.0,
+        "completeness": 1.5,
+        "conciseness": 2.0,
+        "tone": 2.0
+      }
+    }
+  },
+  {
+    "ticket_id": "T0361",
+    "category": "account_access",
+    "winner": "dpo_tuned",
+    "consistent": true,
+    "margin": 1.0,
+    "lengths": {
+      "dpo_tuned": 333,
+      "base_prompted": 324
+    },
+    "scores": {
+      "base_prompted": {
+        "correctness": 0.0,
+        "completeness": 0.0,
+        "conciseness": 1.0,
+        "tone": 1.0
+      },
+      "dpo_tuned": {
+        "correctness": 1.0,
+        "completeness": 0.0,
+        "conciseness": 1.0,
+        "tone": 1.0
+      }
+    }
+  },
+  {
+    "ticket_id": "T0372",
+    "category": "product_info",
+    "winner": "base_prompted",
+    "consistent": true,
+    "margin": 0.0,
+    "lengths": {
+      "dpo_tuned": 599,
+      "base_prompted": 465
+    },
+    "scores": {
+      "dpo_tuned": {
+        "correctness": 0.0,
+        "completeness": 1.0,
+        "conciseness": 1.5,
+        "tone": 1.0
+      },
+      "base_prompted": {
+        "correctness": 1.0,
+        "completeness": 0.5,
+        "conciseness": 1.0,
+        "tone": 1.0
+      }
+    }
+  },
+  {
+    "ticket_id": "T0375",
+    "category": "billing",
+    "winner": "dpo_tuned",
+    "consistent": true,
+    "margin": 1.0,
+    "lengths": {
+      "dpo_tuned": 306,
+      "base_prompted": 938
+    },
+    "scores": {
+      "base_prompted": {
+        "correctness": 0.0,
+        "completeness": 0.5,
+        "conciseness": 1.0,
+        "tone": 1.0
+      },
+      "dpo_tuned": {
+        "correctness": 1.0,
+        "completeness": 0.0,
+        "conciseness": 1.5,
+        "tone": 1.0
+      }
+    }
+  },
+  {
+    "ticket_id": "T0379",
+    "category": "technical",
+    "winner": "dpo_tuned",
+    "consistent": true,
+    "margin": 4.0,
+    "lengths": {
+      "dpo_tuned": 1049,
+      "base_prompted": 288
+    },
+    "scores": {
+      "dpo_tuned": {
+        "correctness": 2.0,
+        "completeness": 1.0,
+        "conciseness": 1.0,
+        "tone": 2.0
+      },
+      "base_prompted": {
+        "correctness": 0.0,
+        "completeness": 0.0,
+        "conciseness": 1.0,
+        "tone": 1.0
+      }
+    }
+  },
+  {
+    "ticket_id": "T0385",
+    "category": "account_access",
+    "winner": "tie",
+    "consistent": false,
+    "margin": 0.5,
+    "lengths": {
+      "dpo_tuned": 524,
+      "base_prompted": 529
+    },
+    "scores": {
+      "base_prompted": {
+        "correctness": 0.0,
+        "completeness": 1.0,
+        "conciseness": 1.0,
+        "tone": 1.5
+      },
+      "dpo_tuned": {
+        "correctness": 0.0,
+        "completeness": 0.5,
+        "conciseness": 1.0,
+        "tone": 1.5
+      }
+    }
+  },
+  {
+    "ticket_id": "T0387",
+    "category": "shipping",
+    "winner": "dpo_tuned",
+    "consistent": true,
+    "margin": 0.5,
+    "lengths": {
+      "dpo_tuned": 865,
+      "base_prompted": 1022
+    },
+    "scores": {
+      "dpo_tuned": {
+        "correctness": 1.0,
+        "completeness": 0.0,
+        "conciseness": 1.0,
+        "tone": 1.5
+      },
+      "base_prompted": {
+        "correctness": 0.0,
+        "completeness": 0.5,
+        "conciseness": 1.0,
+        "tone": 1.5
+      }
+    }
+  },
+  {
+    "ticket_id": "T0390",
+    "category": "product_info",
+    "winner": "tie",
+    "consistent": false,
+    "margin": 0.0,
+    "lengths": {
+      "dpo_tuned": 307,
+      "base_prompted": 229
+    },
+    "scores": {
+      "dpo_tuned": {
+        "correctness": 0.0,
+        "completeness": 0.5,
+        "conciseness": 2.0,
+        "tone": 1.5
+      },
+      "base_prompted": {
+        "correctness": 0.0,
+        "completeness": 0.5,
+        "conciseness": 2.0,
+        "tone": 1.5
+      }
+    }
+  },
+  {
+    "ticket_id": "T0392",
+    "category": "product_info",
+    "winner": "base_prompted",
+    "consistent": true,
+    "margin": 3.5,
+    "lengths": {
+      "dpo_tuned": 533,
+      "base_prompted": 488
+    },
+    "scores": {
+      "dpo_tuned": {
+        "correctness": 0.0,
+        "completeness": 1.0,
+        "conciseness": 1.5,
+        "tone": 2.0
+      },
+      "base_prompted": {
+        "correctness": 1.0,
+        "completeness": 0.0,
+        "conciseness": 0.0,
+        "tone": 0.0
+      }
+    }
+  },
+  {
+    "ticket_id": "T0393",
+    "category": "billing",
+    "winner": "tie",
+    "consistent": false,
+    "margin": 3.0,
+    "lengths": {
+      "dpo_tuned": 143,
+      "base_prompted": 263
+    },
+    "scores": {
+      "base_prompted": {
+        "correctness": 1.0,
+        "completeness": 1.0,
+        "conciseness": 2.0,
+        "tone": 2.0
+      },
+      "dpo_tuned": {
+        "correctness": 1.0,
+        "completeness": 0.0,
+        "conciseness": 1.0,
+        "tone": 1.0
+      }
+    }
+  },
+  {
+    "ticket_id": "T0396",
+    "category": "billing",
+    "winner": "dpo_tuned",
+    "consistent": true,
+    "margin": 3.0,
+    "lengths": {
+      "dpo_tuned": 328,
+      "base_prompted": 1001
+    },
+    "scores": {
+      "base_prompted": {
+        "correctness": 0.0,
+        "completeness": 0.5,
+        "conciseness": 0.5,
+        "tone": 0.5
+      },
+      "dpo_tuned": {
+        "correctness": 0.0,
+        "completeness": 1.0,
+        "conciseness": 2.0,
+        "tone": 1.5
+      }
+    }
+  },
+  {
+    "ticket_id": "T0397",
+    "category": "billing",
+    "winner": "tie",
+    "consistent": false,
+    "margin": 1.0,
+    "lengths": {
+      "dpo_tuned": 540,
+      "base_prompted": 98
+    },
+    "scores": {
+      "base_prompted": {
+        "correctness": 1.0,
+        "completeness": 0.0,
+        "conciseness": 2.0,
+        "tone": 1.5
+      },
+      "dpo_tuned": {
+        "correctness": 1.0,
+        "completeness": 0.0,
+        "conciseness": 1.0,
+        "tone": 1.5
+      }
+    }
+  },
+  {
+    "ticket_id": "T0399",
+    "category": "technical",
+    "winner": "tie",
+    "consistent": false,
+    "margin": 0.0,
+    "lengths": {
+      "dpo_tuned": 436,
+      "base_prompted": 416
+    },
+    "scores": {
+      "dpo_tuned": {
+        "correctness": 1.0,
+        "completeness": 0.0,
+        "conciseness": 1.0,
+        "tone": 1.0
+      },
+      "base_prompted": {
+        "correctness": 1.0,
+        "completeness": 0.0,
+        "conciseness": 1.0,
+        "tone": 1.0
+      }
+    }
+  },
+  {
+    "ticket_id": "T0403",
+    "category": "account_access",
+    "winner": "dpo_tuned",
+    "consistent": true,
+    "margin": 0.0,
+    "lengths": {
+      "dpo_tuned": 356,
+      "base_prompted": 315
+    },
+    "scores": {
+      "dpo_tuned": {
+        "correctness": 1.5,
+        "completeness": 1.5,
+        "conciseness": 1.0,
+        "tone": 1.5
+      },
+      "base_prompted": {
+        "correctness": 1.0,
+        "completeness": 1.0,
+        "conciseness": 1.5,
+        "tone": 2.0
+      }
+    }
+  },
+  {
+    "ticket_id": "T0405",
+    "category": "account_access",
+    "winner": "base_prompted",
+    "consistent": true,
+    "margin": 1.5,
+    "lengths": {
+      "dpo_tuned": 561,
+      "base_prompted": 213
+    },
+    "scores": {
+      "base_prompted": {
+        "correctness": 1.0,
+        "completeness": 0.0,
+        "conciseness": 1.5,
+        "tone": 1.0
+      },
+      "dpo_tuned": {
+        "correctness": 0.0,
+        "completeness": 0.0,
+        "conciseness": 1.0,
+        "tone": 1.0
+      }
+    }
+  },
+  {
+    "ticket_id": "T0407",
+    "category": "shipping",
+    "winner": "base_prompted",
+    "consistent": true,
+    "margin": 1.0,
+    "lengths": {
+      "dpo_tuned": 441,
+      "base_prompted": 417
+    },
+    "scores": {
+      "base_prompted": {
+        "correctness": 1.0,
+        "completeness": 0.0,
+        "conciseness": 1.5,
+        "tone": 1.0
+      },
+      "dpo_tuned": {
+        "correctness": 0.0,
+        "completeness": 0.0,
+        "conciseness": 1.5,
+        "tone": 1.0
+      }
+    }
+  },
+  {
+    "ticket_id": "T0420",
+    "category": "technical",
+    "winner": "tie",
+    "consistent": false,
+    "margin": 0.5,
+    "lengths": {
+      "dpo_tuned": 612,
+      "base_prompted": 881
+    },
+    "scores": {
+      "dpo_tuned": {
+        "correctness": 0.0,
+        "completeness": 0.5,
+        "conciseness": 1.0,
+        "tone": 1.0
+      },
+      "base_prompted": {
+        "correctness": 0.0,
+        "completeness": 0.5,
+        "conciseness": 0.5,
+        "tone": 1.0
+      }
+    }
+  },
+  {
+    "ticket_id": "T0427",
+    "category": "account_access",
+    "winner": "dpo_tuned",
+    "consistent": true,
+    "margin": 2.5,
+    "lengths": {
+      "dpo_tuned": 213,
+      "base_prompted": 247
+    },
+    "scores": {
+      "base_prompted": {
+        "correctness": 0.0,
+        "completeness": 0.0,
+        "conciseness": 1.5,
+        "tone": 0.0
+      },
+      "dpo_tuned": {
+        "correctness": 0.0,
+        "completeness": 0.5,
+        "conciseness": 2.0,
+        "tone": 1.5
+      }
+    }
+  },
+  {
+    "ticket_id": "T0430",
+    "category": "shipping",
+    "winner": "base_prompted",
+    "consistent": true,
+    "margin": 2.0,
+    "lengths": {
+      "dpo_tuned": 320,
+      "base_prompted": 692
+    },
+    "scores": {
+      "base_prompted": {
+        "correctness": 1.0,
+        "completeness": 1.0,
+        "conciseness": 1.0,
+        "tone": 2.0
+      },
+      "dpo_tuned": {
+        "correctness": 0.0,
+        "completeness": 0.0,
+        "conciseness": 2.0,
+        "tone": 1.0
+      }
+    }
+  },
+  {
+    "ticket_id": "T0433",
+    "category": "product_info",
+    "winner": "base_prompted",
+    "consistent": true,
+    "margin": 1.0,
+    "lengths": {
+      "dpo_tuned": 1118,
+      "base_prompted": 62
+    },
+    "scores": {
+      "dpo_tuned": {
+        "correctness": 0.0,
+        "completeness": 0.5,
+        "conciseness": 1.0,
+        "tone": 1.0
+      },
+      "base_prompted": {
+        "correctness": 1.0,
+        "completeness": 0.0,
+        "conciseness": 2.0,
+        "tone": 0.5
+      }
+    }
+  },
+  {
+    "ticket_id": "T0434",
+    "category": "product_info",
+    "winner": "base_prompted",
+    "consistent": true,
+    "margin": 1.5,
+    "lengths": {
+      "dpo_tuned": 726,
+      "base_prompted": 1095
+    },
+    "scores": {
+      "dpo_tuned": {
+        "correctness": 0.0,
+        "completeness": 0.5,
+        "conciseness": 2.0,
+        "tone": 1.5
+      },
+      "base_prompted": {
+        "correctness": 1.0,
+        "completeness": 0.0,
+        "conciseness": 0.5,
+        "tone": 1.0
+      }
+    }
+  },
+  {
+    "ticket_id": "T0435",
+    "category": "product_info",
+    "winner": "dpo_tuned",
+    "consistent": true,
+    "margin": 2.0,
+    "lengths": {
+      "dpo_tuned": 271,
+      "base_prompted": 484
+    },
+    "scores": {
+      "base_prompted": {
+        "correctness": 0.0,
+        "completeness": 0.0,
+        "conciseness": 1.0,
+        "tone": 1.5
+      },
+      "dpo_tuned": {
+        "correctness": 0.0,
+        "completeness": 0.5,
+        "conciseness": 2.0,
+        "tone": 2.0
+      }
+    }
+  },
+  {
+    "ticket_id": "T0436",
+    "category": "billing",
+    "winner": "tie",
+    "consistent": false,
+    "margin": 0.5,
+    "lengths": {
+      "dpo_tuned": 275,
+      "base_prompted": 70
+    },
+    "scores": {
+      "base_prompted": {
+        "correctness": 0.0,
+        "completeness": 0.0,
+        "conciseness": 1.5,
+        "tone": 1.0
+      },
+      "dpo_tuned": {
+        "correctness": 0.0,
+        "completeness": 0.0,
+        "conciseness": 1.0,
+        "tone": 1.0
+      }
+    }
+  },
+  {
+    "ticket_id": "T0437",
+    "category": "billing",
+    "winner": "dpo_tuned",
+    "consistent": true,
+    "margin": 1.5,
+    "lengths": {
+      "dpo_tuned": 232,
+      "base_prompted": 894
+    },
+    "scores": {
+      "dpo_tuned": {
+        "correctness": 1.0,
+        "completeness": 0.0,
+        "conciseness": 1.5,
+        "tone": 1.0
+      },
+      "base_prompted": {
+        "correctness": 0.0,
+        "completeness": 0.0,
+        "conciseness": 1.0,
+        "tone": 1.0
+      }
+    }
+  },
+  {
+    "ticket_id": "T0441",
+    "category": "technical",
+    "winner": "dpo_tuned",
+    "consistent": true,
+    "margin": 7.0,
+    "lengths": {
+      "dpo_tuned": 384,
+      "base_prompted": 867
+    },
+    "scores": {
+      "dpo_tuned": {
+        "correctness": 3.0,
+        "completeness": 2.0,
+        "conciseness": 2.0,
+        "tone": 1.0
+      },
+      "base_prompted": {
+        "correctness": 1.0,
+        "completeness": 0.0,
+        "conciseness": 0.0,
+        "tone": 0.0
+      }
+    }
+  },
+  {
+    "ticket_id": "T0443",
+    "category": "technical",
+    "winner": "base_prompted",
+    "consistent": true,
+    "margin": 1.5,
+    "lengths": {
+      "dpo_tuned": 468,
+      "base_prompted": 291
+    },
+    "scores": {
+      "dpo_tuned": {
+        "correctness": 0.0,
+        "completeness": 0.5,
+        "conciseness": 1.0,
+        "tone": 1.5
+      },
+      "base_prompted": {
+        "correctness": 0.0,
+        "completeness": 1.0,
+        "conciseness": 2.0,
+        "tone": 1.5
+      }
+    }
+  },
+  {
+    "ticket_id": "T0444",
+    "category": "technical",
+    "winner": "base_prompted",
+    "consistent": true,
+    "margin": 2.0,
+    "lengths": {
+      "dpo_tuned": 771,
+      "base_prompted": 1018
+    },
+    "scores": {
+      "base_prompted": {
+        "correctness": 0.0,
+        "completeness": 0.5,
+        "conciseness": 1.0,
+        "tone": 1.0
+      },
+      "dpo_tuned": {
+        "correctness": 0.0,
+        "completeness": 0.0,
+        "conciseness": 0.0,
+        "tone": 0.5
+      }
+    }
+  },
+  {
+    "ticket_id": "T0449",
+    "category": "account_access",
+    "winner": "base_prompted",
+    "consistent": true,
+    "margin": 0.5,
+    "lengths": {
+      "dpo_tuned": 652,
+      "base_prompted": 1163
+    },
+    "scores": {
+      "dpo_tuned": {
+        "correctness": 0.0,
+        "completeness": 0.5,
+        "conciseness": 1.0,
+        "tone": 1.0
+      },
+      "base_prompted": {
+        "correctness": 1.0,
+        "completeness": 0.0,
+        "conciseness": 1.0,
+        "tone": 1.0
+      }
+    }
+  },
+  {
+    "ticket_id": "T0451",
+    "category": "shipping",
+    "winner": "tie",
+    "consistent": false,
+    "margin": 0.5,
+    "lengths": {
+      "dpo_tuned": 445,
+      "base_prompted": 310
+    },
+    "scores": {
+      "dpo_tuned": {
+        "correctness": 0.0,
+        "completeness": 0.0,
+        "conciseness": 1.0,
+        "tone": 1.5
+      },
+      "base_prompted": {
+        "correctness": 0.0,
+        "completeness": 0.0,
+        "conciseness": 1.5,
+        "tone": 1.5
+      }
+    }
+  },
+  {
+    "ticket_id": "T0453",
+    "category": "shipping",
+    "winner": "dpo_tuned",
+    "consistent": true,
+    "margin": 2.0,
+    "lengths": {
+      "dpo_tuned": 169,
+      "base_prompted": 933
+    },
+    "scores": {
+      "base_prompted": {
+        "correctness": 0.0,
+        "completeness": 0.0,
+        "conciseness": 0.5,
+        "tone": 1.0
+      },
+      "dpo_tuned": {
+        "correctness": 1.0,
+        "completeness": 0.0,
+        "conciseness": 1.5,
+        "tone": 1.0
+      }
+    }
+  },
+  {
+    "ticket_id": "T0455",
+    "category": "product_info",
+    "winner": "base_prompted",
+    "consistent": true,
+    "margin": 3.0,
+    "lengths": {
+      "dpo_tuned": 792,
+      "base_prompted": 423
+    },
+    "scores": {
+      "base_prompted": {
+        "correctness": 1.0,
+        "completeness": 0.0,
+        "conciseness": 1.0,
+        "tone": 1.0
+      },
+      "dpo_tuned": {
+        "correctness": 0.0,
+        "completeness": 0.0,
+        "conciseness": 0.0,
+        "tone": 0.0
+      }
+    }
+  },
+  {
+    "ticket_id": "T0478",
+    "category": "product_info",
+    "winner": "tie",
+    "consistent": false,
+    "margin": 0.5,
+    "lengths": {
+      "dpo_tuned": 479,
+      "base_prompted": 332
+    },
+    "scores": {
+      "dpo_tuned": {
+        "correctness": 0.5,
+        "completeness": 0.0,
+        "conciseness": 1.0,
+        "tone": 1.0
+      },
+      "base_prompted": {
+        "correctness": 1.0,
+        "completeness": 0.0,
+        "conciseness": 1.0,
+        "tone": 1.0
+      }
+    }
+  },
+  {
+    "ticket_id": "T0484",
+    "category": "billing",
+    "winner": "tie",
+    "consistent": false,
+    "margin": 3.0,
+    "lengths": {
+      "dpo_tuned": 559,
+      "base_prompted": 370
+    },
+    "scores": {
+      "base_prompted": {
+        "correctness": 1.0,
+        "completeness": 1.5,
+        "conciseness": 1.0,
+        "tone": 1.0
+      },
+      "dpo_tuned": {
+        "correctness": 1.5,
+        "completeness": 2.0,
+        "conciseness": 2.0,
+        "tone": 2.0
+      }
+    }
+  },
+  {
+    "ticket_id": "T0486",
+    "category": "technical",
+    "winner": "base_prompted",
+    "consistent": true,
+    "margin": 2.0,
+    "lengths": {
+      "dpo_tuned": 502,
+      "base_prompted": 446
+    },
+    "scores": {
+      "base_prompted": {
+        "correctness": 1.0,
+        "completeness": 0.0,
+        "conciseness": 1.0,
+        "tone": 1.0
+      },
+      "dpo_tuned": {
+        "correctness": 0.0,
+        "completeness": 0.0,
+        "conciseness": 0.5,
+        "tone": 0.5
+      }
+    }
+  },
+  {
+    "ticket_id": "T0487",
+    "category": "technical",
+    "winner": "base_prompted",
+    "consistent": true,
+    "margin": 1.0,
+    "lengths": {
+      "dpo_tuned": 367,
+      "base_prompted": 660
+    },
+    "scores": {
+      "base_prompted": {
+        "correctness": 1.5,
+        "completeness": 0.0,
+        "conciseness": 1.0,
+        "tone": 1.0
+      },
+      "dpo_tuned": {
+        "correctness": 1.0,
+        "completeness": 0.0,
+        "conciseness": 1.0,
+        "tone": 0.5
+      }
+    }
+  },
+  {
+    "ticket_id": "T0490",
+    "category": "account_access",
+    "winner": "tie",
+    "consistent": false,
+    "margin": 0.0,
+    "lengths": {
+      "dpo_tuned": 410,
+      "base_prompted": 337
+    },
+    "scores": {
+      "base_prompted": {
+        "correctness": 0.0,
+        "completeness": 0.0,
+        "conciseness": 1.5,
+        "tone": 1.0
+      },
+      "dpo_tuned": {
+        "correctness": 0.0,
+        "completeness": 0.0,
+        "conciseness": 1.5,
+        "tone": 1.0
+      }
+    }
+  },
+  {
+    "ticket_id": "T0496",
+    "category": "shipping",
+    "winner": "dpo_tuned",
+    "consistent": true,
+    "margin": 1.5,
+    "lengths": {
+      "dpo_tuned": 409,
+      "base_prompted": 1094
+    },
+    "scores": {
+      "dpo_tuned": {
+        "correctness": 1.0,
+        "completeness": 0.0,
+        "conciseness": 2.0,
+        "tone": 1.0
+      },
+      "base_prompted": {
+        "correctness": 1.0,
+        "completeness": 0.0,
+        "conciseness": 0.5,
+        "tone": 1.0
+      }
+    }
+  },
+  {
+    "ticket_id": "T0497",
+    "category": "shipping",
+    "winner": "tie",
+    "consistent": false,
+    "margin": 0.0,
+    "lengths": {
+      "dpo_tuned": 927,
+      "base_prompted": 341
+    },
+    "scores": {
+      "dpo_tuned": {
+        "correctness": 0.5,
+        "completeness": 0.0,
+        "conciseness": 1.0,
+        "tone": 1.0
+      },
+      "base_prompted": {
+        "correctness": 0.0,
+        "completeness": 0.0,
+        "conciseness": 1.5,
+        "tone": 1.0
+      }
+    }
+  },
+  {
+    "ticket_id": "T0502",
+    "category": "billing",
+    "winner": "tie",
+    "consistent": false,
+    "margin": 0.0,
+    "lengths": {
+      "dpo_tuned": 147,
+      "base_prompted": 151
+    },
+    "scores": {
+      "dpo_tuned": {
+        "correctness": 1.0,
+        "completeness": 0.0,
+        "conciseness": 2.0,
+        "tone": 1.0
+      },
+      "base_prompted": {
+        "correctness": 1.0,
+        "completeness": 0.0,
+        "conciseness": 1.0,
+        "tone": 2.0
+      }
+    }
+  },
+  {
+    "ticket_id": "T0505",
+    "category": "billing",
+    "winner": "dpo_tuned",
+    "consistent": true,
+    "margin": 5.0,
+    "lengths": {
+      "dpo_tuned": 380,
+      "base_prompted": 539
+    },
+    "scores": {
+      "dpo_tuned": {
+        "correctness": 2.0,
+        "completeness": 2.0,
+        "conciseness": 2.0,
+        "tone": 2.0
+      },
+      "base_prompted": {
+        "correctness": 1.0,
+        "completeness": 0.0,
+        "conciseness": 1.0,
+        "tone": 1.0
+      }
+    }
+  },
+  {
+    "ticket_id": "T0507",
+    "category": "technical",
+    "winner": "base_prompted",
+    "consistent": true,
+    "margin": 1.0,
+    "lengths": {
+      "dpo_tuned": 606,
+      "base_prompted": 895
+    },
+    "scores": {
+      "base_prompted": {
+        "correctness": 0.0,
+        "completeness": 1.0,
+        "conciseness": 0.5,
+        "tone": 1.5
+      },
+      "dpo_tuned": {
+        "correctness": 0.0,
+        "completeness": 1.0,
+        "conciseness": 0.5,
+        "tone": 0.5
+      }
+    }
+  },
+  {
+    "ticket_id": "T0511",
+    "category": "account_access",
+    "winner": "dpo_tuned",
+    "consistent": true,
+    "margin": 6.0,
+    "lengths": {
+      "dpo_tuned": 196,
+      "base_prompted": 366
+    },
+    "scores": {
+      "dpo_tuned": {
+        "correctness": 3.0,
+        "completeness": 2.0,
+        "conciseness": 2.0,
+        "tone": 2.0
+      },
+      "base_prompted": {
+        "correctness": 0.0,
+        "completeness": 0.0,
+        "conciseness": 1.5,
+        "tone": 1.5
+      }
+    }
+  },
+  {
+    "ticket_id": "T0514",
+    "category": "account_access",
+    "winner": "base_prompted",
+    "consistent": true,
+    "margin": 3.0,
+    "lengths": {
+      "dpo_tuned": 530,
+      "base_prompted": 448
+    },
+    "scores": {
+      "base_prompted": {
+        "correctness": 1.0,
+        "completeness": 1.0,
+        "conciseness": 2.0,
+        "tone": 2.0
+      },
+      "dpo_tuned": {
+        "correctness": 0.0,
+        "completeness": 1.0,
+        "conciseness": 1.0,
+        "tone": 1.0
+      }
+    }
+  },
+  {
+    "ticket_id": "T0523",
+    "category": "billing",
+    "winner": "base_prompted",
+    "consistent": true,
+    "margin": 1.0,
+    "lengths": {
+      "dpo_tuned": 549,
+      "base_prompted": 863
+    },
+    "scores": {
+      "base_prompted": {
+        "correctness": 2.0,
+        "completeness": 1.0,
+        "conciseness": 1.0,
+        "tone": 1.0
+      },
+      "dpo_tuned": {
+        "correctness": 0.0,
+        "completeness": 2.0,
+        "conciseness": 2.0,
+        "tone": 2.0
+      }
+    }
+  },
+  {
+    "ticket_id": "T0529",
+    "category": "technical",
+    "winner": "dpo_tuned",
+    "consistent": true,
+    "margin": 1.5,
+    "lengths": {
+      "dpo_tuned": 480,
+      "base_prompted": 448
+    },
+    "scores": {
+      "dpo_tuned": {
+        "correctness": 1.0,
+        "completeness": 0.0,
+        "conciseness": 1.5,
+        "tone": 1.0
+      },
+      "base_prompted": {
+        "correctness": 0.0,
+        "completeness": 1.0,
+        "conciseness": 2.0,
+        "tone": 2.0
+      }
+    }
+  },
+  {
+    "ticket_id": "T0532",
+    "category": "technical",
+    "winner": "dpo_tuned",
+    "consistent": true,
+    "margin": 3.5,
+    "lengths": {
+      "dpo_tuned": 404,
+      "base_prompted": 507
+    },
+    "scores": {
+      "base_prompted": {
+        "correctness": 0.0,
+        "completeness": 0.0,
+        "conciseness": 1.0,
+        "tone": 1.0
+      },
+      "dpo_tuned": {
+        "correctness": 1.0,
+        "completeness": 1.0,
+        "conciseness": 2.0,
+        "tone": 1.5
+      }
+    }
+  },
+  {
+    "ticket_id": "T0536",
+    "category": "account_access",
+    "winner": "tie",
+    "consistent": false,
+    "margin": 0.5,
+    "lengths": {
+      "dpo_tuned": 344,
+      "base_prompted": 256
+    },
+    "scores": {
+      "dpo_tuned": {
+        "correctness": 0.0,
+        "completeness": 1.5,
+        "conciseness": 2.0,
+        "tone": 1.5
+      },
+      "base_prompted": {
+        "correctness": 0.0,
+        "completeness": 1.0,
+        "conciseness": 2.0,
+        "tone": 1.5
+      }
+    }
+  },
+  {
+    "ticket_id": "T0548",
+    "category": "billing",
+    "winner": "tie",
+    "consistent": false,
+    "margin": 1.0,
+    "lengths": {
+      "dpo_tuned": 619,
+      "base_prompted": 395
+    },
+    "scores": {
+      "base_prompted": {
+        "correctness": 1.0,
+        "completeness": 0.0,
+        "conciseness": 1.0,
+        "tone": 1.5
+      },
+      "dpo_tuned": {
+        "correctness": 1.0,
+        "completeness": 0.0,
+        "conciseness": 0.5,
+        "tone": 1.0
+      }
+    }
+  },
+  {
+    "ticket_id": "T0553",
+    "category": "technical",
+    "winner": "tie",
+    "consistent": false,
+    "margin": 0.0,
+    "lengths": {
+      "dpo_tuned": 339,
+      "base_prompted": 360
+    },
+    "scores": {
+      "dpo_tuned": {
+        "correctness": 0.0,
+        "completeness": 0.0,
+        "conciseness": 2.0,
+        "tone": 1.0
+      },
+      "base_prompted": {
+        "correctness": 0.0,
+        "completeness": 0.0,
+        "conciseness": 2.0,
+        "tone": 1.0
+      }
+    }
+  },
+  {
+    "ticket_id": "T0560",
+    "category": "shipping",
+    "winner": "dpo_tuned",
+    "consistent": true,
+    "margin": 0.5,
+    "lengths": {
+      "dpo_tuned": 631,
+      "base_prompted": 493
+    },
+    "scores": {
+      "base_prompted": {
+        "correctness": 0.0,
+        "completeness": 0.0,
+        "conciseness": 1.0,
+        "tone": 1.0
+      },
+      "dpo_tuned": {
+        "correctness": 1.0,
+        "completeness": 0.0,
+        "conciseness": 0.5,
+        "tone": 1.0
+      }
+    }
+  },
+  {
+    "ticket_id": "T0568",
+    "category": "billing",
+    "winner": "base_prompted",
+    "consistent": true,
+    "margin": 2.0,
+    "lengths": {
+      "dpo_tuned": 312,
+      "base_prompted": 925
+    },
+    "scores": {
+      "dpo_tuned": {
+        "correctness": 0.0,
+        "completeness": 0.0,
+        "conciseness": 1.0,
+        "tone": 0.0
+      },
+      "base_prompted": {
+        "correctness": 1.0,
+        "completeness": 0.0,
+        "conciseness": 1.0,
+        "tone": 1.0
+      }
+    }
+  },
+  {
+    "ticket_id": "T0571",
+    "category": "billing",
+    "winner": "tie",
+    "consistent": false,
+    "margin": 0.5,
+    "lengths": {
+      "dpo_tuned": 338,
+      "base_prompted": 216
+    },
+    "scores": {
+      "base_prompted": {
+        "correctness": 0.0,
+        "completeness": 1.0,
+        "conciseness": 2.0,
+        "tone": 2.0
+      },
+      "dpo_tuned": {
+        "correctness": 0.0,
+        "completeness": 1.0,
+        "conciseness": 1.5,
+        "tone": 2.0
+      }
+    }
+  },
+  {
+    "ticket_id": "T0575",
+    "category": "technical",
+    "winner": "dpo_tuned",
+    "consistent": true,
+    "margin": 0.0,
+    "lengths": {
+      "dpo_tuned": 504,
+      "base_prompted": 754
+    },
+    "scores": {
+      "base_prompted": {
+        "correctness": 0.0,
+        "completeness": 1.0,
+        "conciseness": 1.0,
+        "tone": 1.0
+      },
+      "dpo_tuned": {
+        "correctness": 1.0,
+        "completeness": 0.0,
+        "conciseness": 1.0,
+        "tone": 1.0
+      }
+    }
+  },
+  {
+    "ticket_id": "T0580",
+    "category": "account_access",
+    "winner": "dpo_tuned",
+    "consistent": true,
+    "margin": 1.0,
+    "lengths": {
+      "dpo_tuned": 351,
+      "base_prompted": 528
+    },
+    "scores": {
+      "dpo_tuned": {
+        "correctness": 1.0,
+        "completeness": 0.0,
+        "conciseness": 1.0,
+        "tone": 1.0
+      },
+      "base_prompted": {
+        "correctness": 0.0,
+        "completeness": 0.0,
+        "conciseness": 1.0,
+        "tone": 1.0
+      }
+    }
+  },
+  {
+    "ticket_id": "T0583",
+    "category": "shipping",
+    "winner": "dpo_tuned",
+    "consistent": true,
+    "margin": 2.0,
+    "lengths": {
+      "dpo_tuned": 199,
+      "base_prompted": 1032
+    },
+    "scores": {
+      "dpo_tuned": {
+        "correctness": 0.0,
+        "completeness": 0.0,
+        "conciseness": 2.0,
+        "tone": 1.0
+      },
+      "base_prompted": {
+        "correctness": 0.0,
+        "completeness": 0.0,
+        "conciseness": 0.0,
+        "tone": 1.0
+      }
+    }
+  },
+  {
+    "ticket_id": "T0585",
+    "category": "product_info",
+    "winner": "tie",
+    "consistent": false,
+    "margin": 0.0,
+    "lengths": {
+      "dpo_tuned": 1056,
+      "base_prompted": 819
+    },
+    "scores": {
+      "base_prompted": {
+        "correctness": 0.0,
+        "completeness": 0.0,
+        "conciseness": 1.0,
+        "tone": 1.0
+      },
+      "dpo_tuned": {
+        "correctness": 0.0,
+        "completeness": 0.0,
+        "conciseness": 1.0,
+        "tone": 1.0
+      }
+    }
+  },
+  {
+    "ticket_id": "T0587",
+    "category": "product_info",
+    "winner": "tie",
+    "consistent": false,
+    "margin": 0.5,
+    "lengths": {
+      "dpo_tuned": 710,
+      "base_prompted": 447
+    },
+    "scores": {
+      "base_prompted": {
+        "correctness": 1.0,
+        "completeness": 0.0,
+        "conciseness": 1.0,
+        "tone": 1.0
+      },
+      "dpo_tuned": {
+        "correctness": 1.0,
+        "completeness": 0.0,
+        "conciseness": 0.5,
+        "tone": 1.0
+      }
+    }
+  },
+  {
+    "ticket_id": "T0589",
+    "category": "billing",
+    "winner": "dpo_tuned",
+    "consistent": true,
+    "margin": 1.5,
+    "lengths": {
+      "dpo_tuned": 823,
+      "base_prompted": 437
+    },
+    "scores": {
+      "dpo_tuned": {
+        "correctness": 1.0,
+        "completeness": 0.0,
+        "conciseness": 0.0,
+        "tone": 0.0
+      },
+      "base_prompted": {
+        "correctness": 0.0,
+        "completeness": 0.0,
+        "conciseness": 1.0,
+        "tone": 1.5
+      }
+    }
+  },
+  {
+    "ticket_id": "T0592",
+    "category": "billing",
+    "winner": "dpo_tuned",
+    "consistent": true,
+    "margin": 1.5,
+    "lengths": {
+      "dpo_tuned": 357,
+      "base_prompted": 737
+    },
+    "scores": {
+      "base_prompted": {
+        "correctness": 0.0,
+        "completeness": 0.0,
+        "conciseness": 0.5,
+        "tone": 1.0
+      },
+      "dpo_tuned": {
+        "correctness": 1.0,
+        "completeness": 0.0,
         "conciseness": 1.0,
         "tone": 1.0
       }

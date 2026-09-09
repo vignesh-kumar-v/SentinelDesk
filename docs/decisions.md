@@ -630,3 +630,108 @@ That should not have been the safeguard, and now it is not.
 tolerates partial failure needs to be prevented from *publishing* a partial result. The
 tolerance and the publication are separate decisions, and conflating them turns
 resilience into data loss.
+
+## F14 — The v2 result: removing the confound removed the win
+
+The 149 saved v2 response pairs were re-judged (generation is deterministic at
+temperature 0, so this is exact). **60W / 48L / 41T.**
+
+| framing | win-rate | 95% CI | 50% inside? |
+|---|---|---|---|
+| ties counted as half | 54.0% | 46.0–61.8% | **yes — not significant** |
+| ties dropped | 55.6% | 46.2–64.6% | **yes — not significant** |
+
+In v1 the two framings disagreed and the decisive one cleared significance (p = 0.038).
+In v2 neither does (p = 0.290). The honest headline moved from "56.7%, and the framing
+you pick decides whether it counts" to "54.0%, and it does not count either way".
+
+### Where the v1 advantage went
+
+| | v1 | v2 |
+|---|---|---|
+| win-rate (ties as half) | 56.7% | **54.0%** |
+| correctness gain | +0.054 (12.6% of gap) | **+0.124 (40.3% of gap)** |
+| conciseness gain | +0.349 (81.7% of gap) | +0.110 (35.7% of gap) |
+| training-pair length ratio | 0.662 | 0.932 |
+| tuned length vs baseline | 0.683x | 0.951x |
+| order-inconsistency | 43.6% | 27.5% |
+| tuned responses under 60 chars | 2 / 149 | 0 / 149 |
+
+The headline got worse and the result got better. Four fifths of v1's advantage was
+conciseness; with brevity no longer a free win, the total gap shrinks (+0.427 → +0.308)
+but correctness — the dimension the rubric exists to make decisive — more than doubles
+and becomes the largest single component. The length ratios are the clearest evidence:
+in v1 the tuned model reproduced the training skew almost exactly (0.662 → 0.683); in
+v2 both sit near 1.0, so there was no length preference left to learn and the model did
+not invent one.
+
+Order-inconsistency also fell from 43.6% to 27.5%. The v1 arena was comparing two
+arms that differed mostly in length, which is exactly the axis the judge flips on.
+
+### The paired test, which is the test this claim needed
+
+F13's re-run existed to persist per-dimension scores so a paired test could be run.
+Wilcoxon signed-rank on the per-ticket scores, with a paired bootstrap interval:
+
+| dimension | mean diff (tuned − base) | 95% CI | p | pairs used | tied |
+|---|---|---|---|---|---|
+| correctness | +0.124 | [−0.027, +0.279] | 0.131 | 93 | 56 |
+| conciseness | +0.111 | [−0.020, +0.242] | 0.073 | 101 | 48 |
+| tone | +0.040 | [−0.067, +0.151] | 0.616 | 79 | 70 |
+| completeness | +0.034 | [−0.060, +0.131] | 0.751 | 68 | 81 |
+| **total** | **+0.309** | **[−0.020, +0.641]** | **0.150** | 130 | 19 |
+
+Every dimension moves in the tuned model's favour and not one of them clears 0.05.
+**This is a stronger negative result than the binomial alone.** The paired test uses
+the per-ticket magnitudes and cancels ticket difficulty, so it can detect effects the
+win/loss/tie reduction cannot — it had strictly more to work with and still found
+nothing significant. A non-significant binomial can mean the test was too blunt; a
+non-significant paired test on the same data means the effect is genuinely inside the
+noise at this sample size.
+
+### The honest reading
+
+DPO moved a 0.5B model in the right direction on all four rubric dimensions, and 149
+held-out tickets are not enough to prove any of it. F8's A/A null test is the relevant
+yardstick: identical weights produced a 61.7% point estimate on 30 tickets. Against
+that noise floor, 54.0% on 149 is not a result to claim.
+
+Two limitations carry most of the blame and both were named in the blueprint before
+any of this ran: the model is 0.5B, and there are 290 preference pairs. Neither is a
+surprise finding, which is the point — the experiment was set up so that a null result
+would be legible as a null result rather than something to explain away.
+
+**What would move it:** more preference data is the obvious first lever, since 290
+pairs after order-inconsistency filtering and length balancing is thin for DPO. A
+larger base model would likely show a cleaner effect, at the cost of the "small enough
+to fine-tune and serve on a laptop" property the rest of the project is built around.
+
+## F15 — The guard from F13 only protected against the failure that had already happened
+
+F13 added a check that refuses to overwrite a larger completed run with a smaller one.
+It compares the new run against whatever is already on disk — which worked exactly
+once, and then stopped protecting anything, because what was on disk was now the
+57-ticket partial. Any re-run that lost calls but still beat 57 would have published
+silently, which is the same failure with a different number on it.
+
+The invariant that actually matters is not "bigger than last time". It is **judged
+versus attempted**: a run that lost judge calls is incomplete regardless of what it is
+being compared to. That is now the check, `--allow-partial` is the explicit opt-out,
+and `attempted` / `judge_failures` are persisted into the report so completeness
+travels with the number instead of having to be inferred from `n`. The generated
+RESULTS.md prints a warning banner above any headline computed from an incomplete run.
+
+The generalisable half: **a guard written from a post-mortem tends to encode the
+specific sequence that occurred rather than the property that was violated.** F13's
+lesson was stated correctly — tolerating partial failure and publishing a partial
+result are separate decisions — and the code still checked the wrong thing, because
+"smaller than the previous run" was what the incident looked like from the outside.
+
+A second instance of the same shape, found while regenerating the report: the
+`degeneracy_check` and `inconsistency_diagnosis` blocks quoted in v1's write-up were
+present only in v1's `phase5_arena.json`. Nothing in `src/` produced them — they had
+been computed out-of-band and pasted in, so the v2 run could not reproduce them and
+the report silently dropped both sections. They are now computed in `summarise_arena`,
+verified by recomputing v1's outcomes and reproducing its published values exactly.
+A number that a write-up depends on has to come from the pipeline that generated it,
+or it is a screenshot.
