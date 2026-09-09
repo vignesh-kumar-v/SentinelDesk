@@ -7,7 +7,7 @@ VLLM_IMAGE := sentineldesk/vllm-cpu:0.11.0-pinned
 .DEFAULT_GOAL := help
 .PHONY: help setup doctor test lint fmt clean \
         smoke tickets pairs spotcheck spotcheck-human \
-        sweep train curves graph-check \
+        sweep train curves scaling graph-check confound \
         vllm-build vllm-build-native vllm-serve vllm-stop bench \
         arena arena-aa report all-core guardrails langfuse-up langfuse-down trace \
         tf-init tf-plan tf-apply tf-destroy
@@ -61,6 +61,9 @@ train: ## PHASE 2: a single DPO run with fixed hyperparameters
 curves: ## plot loss / rewards / margin / KL from the training history
 	$(SD) plot-curves
 
+scaling: ## PHASE 2: same config on increasing preference data — data or model bound?
+	$(SD) scaling
+
 # ----------------------------------------------------------------- phase 3
 graph-check: ## PHASE 3 gate: route sample tickets through the full graph
 	$(SD) graph-check --n 10
@@ -106,6 +109,9 @@ arena: ## PHASE 5: blind judge-scored win-rate on the held-out set
 
 report: ## regenerate reports/RESULTS.md from the phase reports
 	$(SD) report
+
+confound: ## chart the per-dimension gap and length ratios across two data versions
+	$(SD) plot-confound
 
 all-core: smoke tickets pairs spotcheck sweep curves graph-check bench arena-aa arena report ## the whole core scope
 
