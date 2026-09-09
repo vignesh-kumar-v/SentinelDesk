@@ -1,27 +1,27 @@
 {
-  "n": 594,
+  "n": 2379,
   "by_category": {
-    "billing": 139,
-    "technical": 135,
-    "account_access": 106,
-    "shipping": 107,
-    "product_info": 107
+    "billing": 543,
+    "technical": 543,
+    "account_access": 432,
+    "shipping": 433,
+    "product_info": 428
   },
   "by_urgency": {
-    "high": 129,
-    "low": 241,
-    "medium": 224
+    "high": 505,
+    "low": 944,
+    "medium": 930
   },
   "by_twist": {
-    "multi_part": 109,
-    "vague": 108,
-    "wrong_assumption": 211,
-    "plain": 88,
-    "urgent_pressure": 78
+    "multi_part": 378,
+    "vague": 409,
+    "wrong_assumption": 829,
+    "plain": 393,
+    "urgent_pressure": 370
   },
   "by_split": {
-    "heldout": 149,
-    "train": 445
+    "heldout": 893,
+    "train": 1486
   },
   "policies_covered": 22,
   "median_body_words": 50
