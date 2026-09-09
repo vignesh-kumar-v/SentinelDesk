@@ -238,19 +238,24 @@ def spotcheck_human(
     n: int = typer.Option(20),
     worksheet: Path = typer.Option(Path("reports/phase1_spotcheck_human.json")),
     score: bool = typer.Option(False, "--score", help="score an already-filled worksheet"),
+    label: bool = typer.Option(False, "--label", help="label the worksheet interactively"),
     prefs_dir: Path = typer.Option(Path("data/prefs")),
     tickets_path: Path = typer.Option(Path("data/processed/tickets.jsonl")),
 ) -> None:
-    """PHASE 1 gate (human): write a blind worksheet, or score one you filled in.
+    """PHASE 1 gate (human): write a blind worksheet, label it, or score it.
 
-    Without --score this writes the worksheet: each row shows the ticket and two
-    responses as X and Y with the judge's label withheld and the X/Y order
-    randomised. Fill in "your_label" on each row ("X", "Y" or "tie"), then re-run
-    with --score.
+    Without a flag this writes the worksheet: each row shows the ticket and two
+    responses as X and Y, with the judge's label held in a separate key file and the
+    X/Y order randomised. Then either fill in "your_label" by hand, or use --label to
+    be walked through them one at a time. Finally, --score.
     """
     from ._io import load_judgements
     from .data.schema import dump_json
     from .prefs.spotcheck import make_human_worksheet, score_human_worksheet
+
+    if label:
+        _label_worksheet_interactively(worksheet)
+        return
 
     if score:
         res = score_human_worksheet(worksheet)
@@ -268,8 +273,83 @@ def spotcheck_human(
     judgements, tickets, candidates = load_judgements(prefs_dir, tickets_path)
     rows = make_human_worksheet(judgements, tickets, candidates, worksheet, n=n, seed=get_settings().seed)
     console.print(f"wrote {len(rows)} blind comparisons to [bold]{worksheet}[/]")
-    console.print('fill in "your_label" on each row ("X", "Y" or "tie"), then:')
+    console.print("label them one at a time with:")
+    console.print("  [bold]sentineldesk spotcheck-human --label[/]")
+    console.print('or edit "your_label" on each row by hand ("X", "Y" or "tie"), then:')
     console.print("  sentineldesk spotcheck-human --score")
+
+
+_RUBRIC_REMINDER = """[bold]How to decide[/] (the same rubric the judge used)
+
+  [bold]Correctness dominates.[/] If exactly one response contradicts the policy,
+  invents a policy, or agrees with a wrong customer assumption, the other one wins —
+  whatever else is true. A clumsy right answer beats a polished wrong one.
+  Otherwise: which is more complete, then more concise, then better in tone.
+
+  [bold]Not criteria:[/] length, bullet points, bold text, sign-offs. Judge density,
+  not size. Call it a [bold]tie[/] only if they are genuinely equivalent.
+"""
+
+
+def _label_worksheet_interactively(worksheet: Path) -> None:
+    """Walk the reviewer through the unlabelled rows, saving after each answer.
+
+    The worksheet holds no answer key, so nothing here can reveal the judge's verdict.
+    Saving after every row means a session can be abandoned and resumed without
+    losing work — twenty careful comparisons is not a sitting most people finish in
+    one go, and a gate that has to be done in one pass is a gate that stays undone.
+    """
+    from .data.kb import render_policies
+    from .data.schema import dump_json
+
+    if not worksheet.exists():
+        console.print(f"[red]no worksheet at {worksheet}[/] — run without --label first")
+        raise typer.Exit(1)
+    rows = json.loads(worksheet.read_text(encoding="utf-8"))
+    todo = [i for i, r in enumerate(rows) if r.get("your_label") not in {"X", "Y", "tie"}]
+    done = len(rows) - len(todo)
+    if not todo:
+        console.print(f"all {len(rows)} rows already labelled — run with --score")
+        return
+
+    console.print(_RUBRIC_REMINDER)
+    console.print(f"{done}/{len(rows)} already labelled. "
+                  "Answer [bold]x[/], [bold]y[/] or [bold]t[/] (tie); "
+                  "[bold]s[/] to skip, [bold]q[/] to stop and keep what you have.\n")
+
+    for pos, i in enumerate(todo, start=1):
+        r = rows[i]
+        console.rule(f"[bold]{pos} of {len(todo)}[/]  ·  {r['ticket_id']}  ·  {r['category']}")
+        console.print(f"[bold]Subject:[/] {r['subject']}\n")
+        console.print(r["body"] + "\n")
+        try:
+            console.print("[dim]" + render_policies(r["policy_ids"]) + "[/]\n")
+        except Exception:  # noqa: BLE001 - a missing policy must not block labelling
+            console.print(f"[dim]policy: {', '.join(r['policy_ids'])}[/]\n")
+        console.print("[bold cyan]── RESPONSE X ──[/]")
+        console.print(r["X"].strip() + "\n")
+        console.print("[bold magenta]── RESPONSE Y ──[/]")
+        console.print(r["Y"].strip() + "\n")
+
+        while True:
+            answer = typer.prompt("better response? [x/y/t/s/q]").strip().lower()
+            if answer in {"x", "y", "t", "s", "q"}:
+                break
+            console.print("[yellow]expected one of x, y, t, s, q[/]")
+
+        if answer == "q":
+            console.print(f"stopped — {len(rows) - len([1 for x in rows if x.get('your_label') in {'X','Y','tie'}])} still unlabelled")
+            break
+        if answer == "s":
+            continue
+        rows[i]["your_label"] = {"x": "X", "y": "Y", "t": "tie"}[answer]
+        # Written after every answer, not at the end.
+        dump_json(worksheet, rows)
+
+    labelled = sum(1 for r in rows if r.get("your_label") in {"X", "Y", "tie"})
+    console.print(f"\n[bold]{labelled}/{len(rows)} labelled[/] in {worksheet}")
+    if labelled:
+        console.print("score it with:  [bold]sentineldesk spotcheck-human --score[/]")
 
 
 # ------------------------------------------------------------------ phase 2
