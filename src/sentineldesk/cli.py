@@ -566,6 +566,9 @@ def arena(
     reuse_responses: Path = typer.Option(
         None, help="re-judge saved responses instead of regenerating them"
     ),
+    allow_partial: bool = typer.Option(
+        False, help="publish even if some judge calls failed (recorded in the report)"
+    ),
 ) -> None:
     """PHASE 5: blind, both-orders judge-scored win-rate on held-out tickets.
 
@@ -607,26 +610,44 @@ def arena(
         seed=s.seed, concurrency=concurrency,
     )
 
-    # Refuse to overwrite a larger completed run with a smaller partial one. The arena
-    # writes to fixed paths, so a re-run that loses most of its judge calls to a rate
-    # limit will silently replace a good result with a worse one — which is exactly
-    # what happened once here. Judge failures are skipped rather than raised, so the
-    # command otherwise exits 0 and looks successful.
+    # The arena writes to fixed paths, so a re-run that loses most of its judge calls to
+    # a rate limit will silently replace a good result with a worse one — which is
+    # exactly what happened once here. Judge failures are skipped rather than raised, so
+    # the command otherwise exits 0 and looks successful.
     prior = Paths.reports / "phase5_arena.json"
+    prev_n = 0
     if prior.exists():
         try:
             prev_n = json.loads(prior.read_text(encoding="utf-8")).get("n", 0)
         except Exception:  # noqa: BLE001
             prev_n = 0
-        if len(result.outcomes) < prev_n:
-            backup = Paths.reports / "phase5_arena.partial.json"
-            dump_json(backup, result.summary | {"refused_to_overwrite": prev_n})
-            console.print(
-                f"[red]refusing to overwrite[/] a {prev_n}-ticket result with "
-                f"{len(result.outcomes)} tickets — {prev_n - len(result.outcomes)} judge "
-                f"calls failed (rate limit?). Partial result written to {backup}."
-            )
-            raise typer.Exit(1)
+
+    # Two independent reasons to refuse. The first — smaller than what is already on
+    # disk — only holds while the stored result is itself complete; once a partial run
+    # has landed, it stops protecting anything. The second compares the run against
+    # what it set out to judge, which is the invariant that actually matters: a run
+    # that lost judge calls is incomplete no matter what it is being compared to.
+    failures = result.summary.get("judge_failures", 0)
+    refusal = ""
+    if len(result.outcomes) < prev_n:
+        refusal = (
+            f"refusing to overwrite a {prev_n}-ticket result with "
+            f"{len(result.outcomes)} tickets"
+        )
+    elif failures and not allow_partial:
+        refusal = (
+            f"refusing to publish a partial run — {failures} of "
+            f"{result.summary.get('attempted')} comparisons lost their judge call"
+        )
+    if refusal:
+        backup = Paths.reports / "phase5_arena.partial.json"
+        dump_json(backup, result.summary | {"refused_to_overwrite": prev_n})
+        console.print(
+            f"[red]{refusal}[/] (rate limit?). Partial result written to {backup}. "
+            f"Re-run with --reuse-responses to retry the judging only, or pass "
+            f"--allow-partial to publish it deliberately."
+        )
+        raise typer.Exit(1)
     payload = result.summary | judge_metadata() | {
         "tuned_arm": str(tuned), "base_arm": base or s.base_model,
         "temperature": temperature, "max_tokens": max_tokens,
@@ -651,7 +672,8 @@ def arena(
     )
 
     table = Table(title="Phase 5 — DPO-tuned vs base-prompted, blind, held-out")
-    for k in ("n", "wins_tuned", "losses_tuned", "ties", "win_rate_adjusted",
+    for k in ("n", "attempted", "judge_failures",
+              "wins_tuned", "losses_tuned", "ties", "win_rate_adjusted",
               "win_rate_adjusted_ci95", "win_rate_decisive", "win_rate_decisive_ci95",
               "binomial_p_vs_50pct", "significant_at_05", "order_inconsistency_rate",
               "mean_chars", "length_ratio_tuned_over_base", "corr_win_vs_length_delta"):
@@ -746,6 +768,9 @@ def compare_samples(
     base: str = typer.Option(""),
     max_tokens: int = typer.Option(220),
     out: Path = typer.Option(Path("reports/phase5_samples.md")),
+    reuse_responses: Path = typer.Option(
+        None, help="read the arena's saved generations instead of decoding again"
+    ),
 ) -> None:
     """Print base vs tuned responses side by side on held-out tickets.
 
@@ -756,19 +781,32 @@ def compare_samples(
     """
     from .data.kb import render_policies
     from .data.schema import Ticket, read_jsonl
+    from .eval.arena import ARM_BASE, ARM_TUNED
     from .prefs.candidates import STRATEGIES, build_messages
-    from .serving.local import HFGenerator
 
     s = get_settings()
     tickets = [t for t in read_jsonl(Path("data/processed/tickets.jsonl"), Ticket)
-               if t.split == "heldout"][:n]
-    prompts = [build_messages(t, STRATEGIES["grounded"]) for t in tickets]
+               if t.split == "heldout"]
 
-    arms = {}
-    for label, path in (("tuned", str(tuned)), ("base", base or s.base_model)):
-        gen = HFGenerator(path, batch_size=4)
-        arms[label] = gen.generate(prompts, temperature=0.0, top_p=1.0, max_tokens=max_tokens)
-        del gen
+    arms: dict[str, list[str]] = {}
+    if reuse_responses and reuse_responses.exists():
+        # These are the arena's own generations, so the samples a reader inspects are
+        # the exact texts the reported win-rate was computed from. Regenerating instead
+        # would need the checkpoint weights on disk and could drift from the arena.
+        saved = json.loads(reuse_responses.read_text(encoding="utf-8"))
+        tickets = [t for t in tickets if t.id in saved][:n]
+        arms = {"tuned": [saved[t.id][ARM_TUNED] for t in tickets],
+                "base": [saved[t.id][ARM_BASE] for t in tickets]}
+        console.print(f"reusing saved generations from {reuse_responses}")
+    else:
+        from .serving.local import HFGenerator
+        tickets = tickets[:n]
+        prompts = [build_messages(t, STRATEGIES["grounded"]) for t in tickets]
+        for label, path in (("tuned", str(tuned)), ("base", base or s.base_model)):
+            gen = HFGenerator(path, batch_size=4)
+            arms[label] = gen.generate(prompts, temperature=0.0, top_p=1.0,
+                                       max_tokens=max_tokens)
+            del gen
 
     lines = ["# Base vs DPO-tuned — held-out samples\n",
              "_Greedy decoding, identical prompts and retrieved policies for both arms._\n"]
