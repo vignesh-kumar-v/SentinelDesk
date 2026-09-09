@@ -8,7 +8,9 @@ import pytest
 
 from sentineldesk.eval.arena import ARM_BASE, ARM_TUNED, ArenaOutcome, summarise_arena
 from sentineldesk.eval.stats import (
+    _normal_ppf,
     paired_bootstrap_mean,
+    paired_power_analysis,
     pearson,
     two_sided_binomial_p,
     wilcoxon_signed_rank,
@@ -112,6 +114,55 @@ def test_bootstrap_ci_contains_zero_when_there_is_no_effect():
     r = paired_bootstrap_mean(xs, ys, resamples=2000)
     assert r["mean_difference"] == pytest.approx(0.0)
     assert r["ci95"][0] < 0.0 < r["ci95"][1]
+
+
+def test_normal_ppf_matches_published_z_values():
+    assert _normal_ppf(0.975) == pytest.approx(1.959964, abs=1e-5)
+    assert _normal_ppf(0.80) == pytest.approx(0.841621, abs=1e-5)
+    assert _normal_ppf(0.95) == pytest.approx(1.644854, abs=1e-5)
+    assert _normal_ppf(0.5) == pytest.approx(0.0, abs=1e-6)
+
+
+def test_power_analysis_recovers_the_textbook_sample_size():
+    """dz = 0.5 needs n ≈ 32 for 80% power at alpha=0.05, two-sided — the standard
+    worked example for a paired design."""
+    xs = [0.5, -0.5] * 100      # mean 0.5 shift built below
+    xs = [x + 0.5 for x in xs]  # differences alternate 1.0 / 0.0 -> mean .5, sd .5
+    ys = [0.0] * 200
+    r = paired_power_analysis(xs, ys)
+    assert r["effect_size_dz"] == pytest.approx(1.0, abs=0.02)
+    # dz = 1.0 needs n ≈ 8
+    assert 7 <= r["n_for_target_power"] <= 10
+
+
+def test_power_analysis_flags_an_underpowered_run():
+    """A small effect mostly cancelled by noise: the run cannot see it, and the report
+    should say so with a sample size rather than leave the null looking like a verdict."""
+    xs = [1.0, 0.0, 2.0, 0.0, 1.0, 2.0, 0.0, 1.0] * 5
+    ys = [0.9, 0.1, 1.9, 0.1, 0.9, 1.9, 0.1, 0.9] * 5
+    r = paired_power_analysis(xs, ys)
+    assert r["n_for_target_power"] > r["n"]
+    assert r["shortfall_factor"] > 1.0
+    assert r["power_at_current_n"] < 0.5
+    # the effect present is smaller than the smallest one this n could resolve
+    assert abs(r["mean_difference"]) < r["minimum_detectable_effect"]
+
+
+def test_power_analysis_reports_no_effect_without_dividing_by_zero():
+    r = paired_power_analysis([1.0] * 10, [1.0] * 10)
+    assert r["effect_size_dz"] == 0.0
+    assert r["power_at_current_n"] == 1.0
+
+
+def test_minimum_detectable_effect_shrinks_as_n_grows():
+    """The reason the number is reported: it is a property of the design, not the model."""
+    import random as _r
+    rng = _r.Random(0)
+    mdes = []
+    for n in (50, 200, 800):
+        xs = [rng.gauss(0.1, 1.0) for _ in range(n)]
+        mdes.append(paired_power_analysis(xs, [0.0] * n)["minimum_detectable_effect"])
+    assert mdes == sorted(mdes, reverse=True)
 
 
 def test_kappa_is_zero_at_chance_and_one_at_perfect():

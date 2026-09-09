@@ -104,6 +104,18 @@
           0.2785
         ],
         "resamples": 10000
+      },
+      "power": {
+        "n": 149,
+        "mean_difference": 0.1242,
+        "sd_difference": 0.9531,
+        "effect_size_dz": 0.1303,
+        "target_power": 0.8,
+        "alpha": 0.05,
+        "n_for_target_power": 463,
+        "shortfall_factor": 3.11,
+        "minimum_detectable_effect": 0.2188,
+        "power_at_current_n": 0.3557
       }
     },
     "completeness": {
@@ -121,6 +133,18 @@
           0.1309
         ],
         "resamples": 10000
+      },
+      "power": {
+        "n": 149,
+        "mean_difference": 0.0336,
+        "sd_difference": 0.5889,
+        "effect_size_dz": 0.057,
+        "target_power": 0.8,
+        "alpha": 0.05,
+        "n_for_target_power": 2418,
+        "shortfall_factor": 16.23,
+        "minimum_detectable_effect": 0.1352,
+        "power_at_current_n": 0.103
       }
     },
     "conciseness": {
@@ -138,6 +162,18 @@
           0.2416
         ],
         "resamples": 10000
+      },
+      "power": {
+        "n": 149,
+        "mean_difference": 0.1107,
+        "sd_difference": 0.8196,
+        "effect_size_dz": 0.1351,
+        "target_power": 0.8,
+        "alpha": 0.05,
+        "n_for_target_power": 430,
+        "shortfall_factor": 2.89,
+        "minimum_detectable_effect": 0.1881,
+        "power_at_current_n": 0.378
       }
     },
     "tone": {
@@ -155,6 +191,18 @@
           0.151
         ],
         "resamples": 10000
+      },
+      "power": {
+        "n": 149,
+        "mean_difference": 0.0403,
+        "sd_difference": 0.6841,
+        "effect_size_dz": 0.0589,
+        "target_power": 0.8,
+        "alpha": 0.05,
+        "n_for_target_power": 2266,
+        "shortfall_factor": 15.21,
+        "minimum_detectable_effect": 0.157,
+        "power_at_current_n": 0.1072
       }
     },
     "total": {
@@ -172,6 +220,18 @@
           0.6409
         ],
         "resamples": 10000
+      },
+      "power": {
+        "n": 149,
+        "mean_difference": 0.3087,
+        "sd_difference": 2.0816,
+        "effect_size_dz": 0.1483,
+        "target_power": 0.8,
+        "alpha": 0.05,
+        "n_for_target_power": 357,
+        "shortfall_factor": 2.4,
+        "minimum_detectable_effect": 0.4778,
+        "power_at_current_n": 0.4405
       }
     }
   },

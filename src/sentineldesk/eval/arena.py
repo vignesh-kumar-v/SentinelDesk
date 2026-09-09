@@ -29,6 +29,7 @@ from ..logging_utils import get_logger
 from ..prefs.judge import Judge
 from .stats import (
     paired_bootstrap_mean,
+    paired_power_analysis,
     pearson,
     two_sided_binomial_p,
     wilcoxon_signed_rank,
@@ -178,7 +179,11 @@ def summarise_arena(outcomes: list[ArenaOutcome], *, attempted: int | None = Non
             tuned_d = [o.scores[ARM_TUNED][d] for o in paired]
             base_d = [o.scores[ARM_BASE][d] for o in paired]
         paired_tests[d] = wilcoxon_signed_rank(tuned_d, base_d) | {
-            "effect": paired_bootstrap_mean(tuned_d, base_d)
+            "effect": paired_bootstrap_mean(tuned_d, base_d),
+            # A null result is only interpretable next to the sample size it would
+            # have taken to see the effect. Without this, "not significant" and
+            # "no effect" read identically.
+            "power": paired_power_analysis(tuned_d, base_d),
         }
 
     # Did the tuned model get better, or just terser to the point of saying nothing?

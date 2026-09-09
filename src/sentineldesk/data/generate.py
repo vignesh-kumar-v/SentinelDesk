@@ -93,26 +93,38 @@ class TicketGenerator:
     model: str
     seed: int = 1337
 
-    def _plan(self, n: int) -> list[tuple[Policy, str, tuple[str, str], str]]:
+    def _plan(self, n: int, start: int = 0) -> list[tuple[Policy, str, tuple[str, str], str]]:
         """Deterministic assignment of policy x persona x twist x urgency.
 
         Policies are cycled rather than sampled so every policy gets near-equal
         coverage; with 22 policies and a few hundred tickets, sampling leaves some
         policies with two tickets and others with fifteen.
+
+        `start` continues the sequence instead of restarting it, so extending a set
+        from N to N+M draws the same first N assignments and M genuinely new ones.
+        The whole prefix is walked rather than skipped because the rng stream and the
+        persona rotation both depend on position.
         """
         rng = random.Random(self.seed)
         policies = load_policies()
         plan = []
-        for i in range(n):
+        for i in range(start + n):
             pol = policies[i % len(policies)]
             persona = PERSONAS[(i // len(policies) + i) % len(PERSONAS)]
             twist = TWISTS[rng.randrange(len(TWISTS))]
             urgency = rng.choices(["low", "medium", "high"], weights=[0.4, 0.4, 0.2])[0]
             plan.append((pol, persona, twist, urgency))
-        return plan
+        return plan[start:]
 
-    def generate(self, n: int, concurrency: int = 6) -> list[Ticket]:
-        plan = self._plan(n)
+    def generate(
+        self,
+        n: int,
+        concurrency: int = 6,
+        *,
+        start_index: int = 0,
+        existing_bodies: set[str] | None = None,
+    ) -> list[Ticket]:
+        plan = self._plan(n, start=start_index)
         prompts = [
             [
                 {"role": "system", "content": _SYSTEM},
@@ -144,7 +156,10 @@ class TicketGenerator:
 
         tickets: list[Ticket] = []
         dropped = 0
-        seen_bodies: set[str] = set()
+        # Seeded with the existing corpus when extending, so a new generation that
+        # happens to reproduce an old ticket is dropped rather than silently added as
+        # a near-duplicate the held-out split could then straddle.
+        seen_bodies: set[str] = set(existing_bodies or ())
         for (pol, _persona, twist, urgency), res in zip(plan, results, strict=True):
             obj = extract_json(res.text)
             if not obj or not obj.get("subject") or not obj.get("body"):
@@ -158,7 +173,7 @@ class TicketGenerator:
             seen_bodies.add(fingerprint)
             tickets.append(
                 Ticket(
-                    id=f"T{len(tickets):04d}",
+                    id=f"T{start_index + len(tickets):04d}",
                     category=pol.category,
                     urgency=urgency,  # type: ignore[arg-type]
                     subject=str(obj["subject"]).strip()[:160],
@@ -172,14 +187,27 @@ class TicketGenerator:
         return tickets
 
 
-def split_tickets(tickets: list[Ticket], heldout_frac: float, seed: int) -> list[Ticket]:
+def split_tickets(
+    tickets: list[Ticket],
+    heldout_frac: float,
+    seed: int,
+    *,
+    frozen: set[str] | None = None,
+) -> list[Ticket]:
     """Stratified train/heldout split.
 
     Stratified by (category, twist) rather than random: the held-out set is what the
     Phase 5 win-rate is measured on, and a random split can hand it an unrepresentative
     mix of easy plain tickets, which would flatter or bury the result for no real reason.
+
+    `frozen` names tickets whose existing split must be preserved. Growing a corpus
+    would otherwise reshuffle every assignment, which moves tickets that already
+    trained a checkpoint into the set that checkpoint is then scored on — the leak the
+    held-out split exists to prevent. Only the new tickets are assigned, and they are
+    assigned so the *stratum* reaches the target fraction overall.
     """
     rng = random.Random(seed)
+    frozen = frozen or set()
     strata: dict[tuple[str, str], list[Ticket]] = {}
     for t in tickets:
         twist = t.source.split(":")[1] if ":" in t.source else "plain"
@@ -187,9 +215,14 @@ def split_tickets(tickets: list[Ticket], heldout_frac: float, seed: int) -> list
 
     for group in strata.values():
         rng.shuffle(group)
-        n_held = round(len(group) * heldout_frac)
-        for i, t in enumerate(group):
-            t.split = "heldout" if i < n_held else "train"
+        target_held = round(len(group) * heldout_frac)
+        already_held = sum(1 for t in group if t.id in frozen and t.split == "heldout")
+        remaining = max(0, target_held - already_held)
+        for t in group:
+            if t.id in frozen:
+                continue
+            t.split = "heldout" if remaining > 0 else "train"
+            remaining -= 1
     return tickets
 
 

@@ -84,9 +84,18 @@ def build_report(reports_dir: Path, out: Path) -> Path:
             add("\n**Both framings agree: this is not a significant win.** How ties are "
                 "treated does not rescue it, and the paired per-dimension tests in Phase 5 "
                 "— which use strictly more of the measurement than this win/loss/tie "
-                "reduction does — do not find a significant effect either. The honest "
-                "summary is that DPO moved this model in the right direction on every "
-                "rubric dimension and that the movement is inside the noise.")
+                "reduction does — do not find a significant effect either.")
+            pw = ((p5.get("paired_tests") or {}).get("correctness") or {}).get("power") or {}
+            if pw.get("power_at_current_n", 1.0) < 0.5:
+                add(f"\n**But the run could not have detected the effect it found.** At "
+                    f"n={pw['n']} the smallest resolvable correctness effect is "
+                    f"{pw['minimum_detectable_effect']:+.3f} and the effect present is "
+                    f"{pw['mean_difference']:+.3f} — "
+                    f"{_pct(pw['power_at_current_n'])} power, against the "
+                    f"{pw['n_for_target_power']} tickets that {_pct(pw['target_power'])} "
+                    "power would need. So this is a null result from an underpowered "
+                    "design, which is a different claim from *no effect* and calls for a "
+                    "larger benchmark rather than a different conclusion.")
 
         scores = p5.get("mean_scores") or {}
         if scores:
@@ -461,6 +470,31 @@ def build_report(reports_dir: Path, out: Path) -> Path:
             add("\n_`tied` counts tickets where both arms scored identically on that "
                 "dimension; signed-rank excludes them, so a dimension with most of its "
                 "pairs tied is being decided by a small minority of tickets._")
+
+            pw = (pt.get("correctness") or {}).get("power") or {}
+            if pw and pw.get("n_for_target_power"):
+                add("\n### Was this run able to detect the effect it found?\n")
+                add("A non-significant result has two causes that demand opposite "
+                    "follow-ups — the effect is absent, or the experiment could not have "
+                    "seen it — and a p-value does not distinguish them. On the correctness "
+                    "dimension:\n")
+                add("| | |")
+                add("|---|---|")
+                add(f"| observed effect | {pw['mean_difference']:+.3f} "
+                    f"(Cohen's dz {pw['effect_size_dz']:.3f}) |")
+                add(f"| smallest effect detectable at n={pw['n']} | "
+                    f"{pw['minimum_detectable_effect']:+.3f} |")
+                add(f"| **power to detect the observed effect** | "
+                    f"**{_pct(pw['power_at_current_n'])}** |")
+                add(f"| n needed for {_pct(pw['target_power'])} power | "
+                    f"**{pw['n_for_target_power']}** ({pw['shortfall_factor']}x this run) |")
+                if pw["power_at_current_n"] < 0.5:
+                    add(f"\n**This run was underpowered by {pw['shortfall_factor']}x.** It "
+                        f"could only have resolved an effect of "
+                        f"{pw['minimum_detectable_effect']:+.3f} or larger, and the effect "
+                        f"present is {pw['mean_difference']:+.3f}. Reporting the null "
+                        "without this is reporting a property of the sample size as though "
+                        "it were a property of the model.")
     else:
         add("_not run_\n")
 

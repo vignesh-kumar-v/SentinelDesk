@@ -152,6 +152,75 @@ def paired_bootstrap_mean(
     }
 
 
+def _normal_ppf(p: float) -> float:
+    """Inverse standard-normal CDF by bisection on the tail probability.
+
+    Bisection rather than a rational approximation because this runs a handful of
+    times per report and being obviously correct is worth more here than being fast.
+    """
+    if not 0.0 < p < 1.0:
+        raise ValueError("p must be in (0, 1)")
+    lo, hi = -40.0, 40.0
+    for _ in range(200):
+        mid = (lo + hi) / 2
+        if 1.0 - _normal_sf(mid) < p:
+            lo = mid
+        else:
+            hi = mid
+    return (lo + hi) / 2
+
+
+def paired_power_analysis(
+    xs: list[float], ys: list[float], *, alpha: float = 0.05, power: float = 0.80
+) -> dict:
+    """How large the held-out set needed to be to detect the effect that was observed.
+
+    A non-significant result has two very different causes: the effect is absent, or
+    the experiment could not have seen it. Those demand opposite follow-ups, and the
+    p-value alone does not distinguish them. This reports the sample size the observed
+    effect would have required, and the smallest effect the run as built could have
+    detected — so "not significant" can be stated as a property of the design rather
+    than left as an implied verdict on the model.
+
+    Normal approximation to the paired t-test. At n in the hundreds the difference
+    from the exact non-central t is well inside the uncertainty on the effect size
+    itself, which is the quantity actually driving the answer.
+    """
+    diffs = [x - y for x, y in zip(xs, ys, strict=True)]
+    n = len(diffs)
+    if n < 2:
+        return {"n": n, "effect_size_dz": 0.0, "n_for_target_power": 0,
+                "minimum_detectable_effect": 0.0, "power_at_current_n": 0.0}
+
+    mean_d = sum(diffs) / n
+    sd = math.sqrt(sum((d - mean_d) ** 2 for d in diffs) / (n - 1))
+    if sd == 0:
+        return {"n": n, "effect_size_dz": 0.0, "n_for_target_power": 0,
+                "minimum_detectable_effect": 0.0, "power_at_current_n": 1.0}
+
+    dz = mean_d / sd
+    z_alpha = _normal_ppf(1 - alpha / 2)
+    z_power = _normal_ppf(power)
+
+    needed = math.ceil(((z_alpha + z_power) / dz) ** 2) if dz else 0
+    mde = (z_alpha + z_power) * sd / math.sqrt(n)
+    # Achieved power at the observed effect: P(reject | true effect = observed).
+    achieved = _normal_sf(z_alpha - abs(dz) * math.sqrt(n))
+
+    return {
+        "n": n,
+        "mean_difference": round(mean_d, 4),
+        "sd_difference": round(sd, 4),
+        "effect_size_dz": round(dz, 4),
+        "target_power": power,
+        "alpha": alpha,
+        "n_for_target_power": needed,
+        "shortfall_factor": round(needed / n, 2) if n else 0.0,
+        "minimum_detectable_effect": round(mde, 4),
+        "power_at_current_n": round(achieved, 4),
+    }
+
+
 def pearson(xs: list[float], ys: list[float]) -> float:
     n = len(xs)
     if n < 2:

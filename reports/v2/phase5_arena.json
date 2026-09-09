@@ -1,0 +1,252 @@
+{
+  "n": 149,
+  "attempted": 149,
+  "judge_failures": 0,
+  "wins_tuned": 60,
+  "losses_tuned": 48,
+  "ties": 41,
+  "win_rate_adjusted": 0.5403,
+  "win_rate_adjusted_ci95": [
+    0.4602,
+    0.6183
+  ],
+  "win_rate_decisive": 0.5556,
+  "win_rate_decisive_ci95": [
+    0.4615,
+    0.6458
+  ],
+  "binomial_p_vs_50pct": 0.2898,
+  "significant_at_05": false,
+  "order_inconsistency_rate": 0.2752,
+  "by_category": {
+    "account_access": {
+      "n": 27,
+      "wins": 10,
+      "ties": 7,
+      "losses": 10,
+      "win_rate_adjusted": 0.5
+    },
+    "billing": {
+      "n": 34,
+      "wins": 14,
+      "ties": 12,
+      "losses": 8,
+      "win_rate_adjusted": 0.5882
+    },
+    "product_info": {
+      "n": 27,
+      "wins": 8,
+      "ties": 8,
+      "losses": 11,
+      "win_rate_adjusted": 0.4444
+    },
+    "shipping": {
+      "n": 27,
+      "wins": 15,
+      "ties": 7,
+      "losses": 5,
+      "win_rate_adjusted": 0.6852
+    },
+    "technical": {
+      "n": 34,
+      "wins": 13,
+      "ties": 7,
+      "losses": 14,
+      "win_rate_adjusted": 0.4853
+    }
+  },
+  "mean_scores": {
+    "dpo_tuned": {
+      "correctness": 0.614,
+      "completeness": 0.352,
+      "conciseness": 1.248,
+      "tone": 1.185,
+      "total": 3.399
+    },
+    "base_prompted": {
+      "correctness": 0.49,
+      "completeness": 0.319,
+      "conciseness": 1.138,
+      "tone": 1.144,
+      "total": 3.091
+    }
+  },
+  "mean_chars": {
+    "dpo_tuned": 519.3,
+    "base_prompted": 546.3
+  },
+  "length_ratio_tuned_over_base": 0.951,
+  "corr_win_vs_length_delta": -0.3719,
+  "shown_first_distribution": {
+    "base_prompted": 85,
+    "dpo_tuned": 64
+  },
+  "judge_model": "deepseek-v4-pro:cloud",
+  "rubric_version": "v1",
+  "rubric_fingerprint": "f14d5cd4800b",
+  "tuned_arm": "artifacts/dpo_v2/sweep/learning_rate8e-06_beta0.1/checkpoint",
+  "base_arm": "Qwen/Qwen2.5-0.5B-Instruct",
+  "temperature": 0.0,
+  "max_tokens": 220,
+  "paired_tests": {
+    "correctness": {
+      "n_pairs": 149,
+      "n_zero": 56,
+      "n_used": 93,
+      "statistic": 2569.5,
+      "z": 1.5107,
+      "p_value": 0.13087,
+      "significant_at_05": false,
+      "effect": {
+        "mean_difference": 0.1242,
+        "ci95": [
+          -0.0268,
+          0.2785
+        ],
+        "resamples": 10000
+      },
+      "power": {
+        "n": 149,
+        "mean_difference": 0.1242,
+        "sd_difference": 0.9531,
+        "effect_size_dz": 0.1303,
+        "target_power": 0.8,
+        "alpha": 0.05,
+        "n_for_target_power": 463,
+        "shortfall_factor": 3.11,
+        "minimum_detectable_effect": 0.2188,
+        "power_at_current_n": 0.3557
+      }
+    },
+    "completeness": {
+      "n_pairs": 149,
+      "n_zero": 81,
+      "n_used": 68,
+      "statistic": 1224.0,
+      "z": 0.3175,
+      "p_value": 0.75085,
+      "significant_at_05": false,
+      "effect": {
+        "mean_difference": 0.0336,
+        "ci95": [
+          -0.0604,
+          0.1309
+        ],
+        "resamples": 10000
+      },
+      "power": {
+        "n": 149,
+        "mean_difference": 0.0336,
+        "sd_difference": 0.5889,
+        "effect_size_dz": 0.057,
+        "target_power": 0.8,
+        "alpha": 0.05,
+        "n_for_target_power": 2418,
+        "shortfall_factor": 16.23,
+        "minimum_detectable_effect": 0.1352,
+        "power_at_current_n": 0.103
+      }
+    },
+    "conciseness": {
+      "n_pairs": 149,
+      "n_zero": 48,
+      "n_used": 101,
+      "statistic": 3094.5,
+      "z": 1.7958,
+      "p_value": 0.07252,
+      "significant_at_05": false,
+      "effect": {
+        "mean_difference": 0.1107,
+        "ci95": [
+          -0.0201,
+          0.2416
+        ],
+        "resamples": 10000
+      },
+      "power": {
+        "n": 149,
+        "mean_difference": 0.1107,
+        "sd_difference": 0.8196,
+        "effect_size_dz": 0.1351,
+        "target_power": 0.8,
+        "alpha": 0.05,
+        "n_for_target_power": 430,
+        "shortfall_factor": 2.89,
+        "minimum_detectable_effect": 0.1881,
+        "power_at_current_n": 0.378
+      }
+    },
+    "tone": {
+      "n_pairs": 149,
+      "n_zero": 70,
+      "n_used": 79,
+      "statistic": 1681.0,
+      "z": 0.5021,
+      "p_value": 0.6156,
+      "significant_at_05": false,
+      "effect": {
+        "mean_difference": 0.0403,
+        "ci95": [
+          -0.0671,
+          0.151
+        ],
+        "resamples": 10000
+      },
+      "power": {
+        "n": 149,
+        "mean_difference": 0.0403,
+        "sd_difference": 0.6841,
+        "effect_size_dz": 0.0589,
+        "target_power": 0.8,
+        "alpha": 0.05,
+        "n_for_target_power": 2266,
+        "shortfall_factor": 15.21,
+        "minimum_detectable_effect": 0.157,
+        "power_at_current_n": 0.1072
+      }
+    },
+    "total": {
+      "n_pairs": 149,
+      "n_zero": 19,
+      "n_used": 130,
+      "statistic": 4876.0,
+      "z": 1.4412,
+      "p_value": 0.14953,
+      "significant_at_05": false,
+      "effect": {
+        "mean_difference": 0.3087,
+        "ci95": [
+          -0.0201,
+          0.6409
+        ],
+        "resamples": 10000
+      },
+      "power": {
+        "n": 149,
+        "mean_difference": 0.3087,
+        "sd_difference": 2.0816,
+        "effect_size_dz": 0.1483,
+        "target_power": 0.8,
+        "alpha": 0.05,
+        "n_for_target_power": 357,
+        "shortfall_factor": 2.4,
+        "minimum_detectable_effect": 0.4778,
+        "power_at_current_n": 0.4405
+      }
+    }
+  },
+  "degeneracy_check": {
+    "tuned_under_60_chars": 0,
+    "base_under_60_chars": 1,
+    "tuned_empty": 0,
+    "n": 149
+  },
+  "inconsistency_diagnosis": {
+    "consistent_n": 108,
+    "inconsistent_n": 41,
+    "mean_score_gap_consistent": 1.949,
+    "mean_score_gap_inconsistent": 0.622,
+    "mean_abs_length_delta_consistent": 328,
+    "mean_abs_length_delta_inconsistent": 212
+  }
+}

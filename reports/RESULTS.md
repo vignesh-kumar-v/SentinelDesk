@@ -1,6 +1,6 @@
 # SentinelDesk — Results
 
-_Generated 2026-09-09 20:56 UTC from the phase reports in this directory. Regenerate with `make report`._
+_Generated 2026-09-09 21:39 UTC from the phase reports in this directory. Regenerate with `make report`._
 
 ## Headline
 
@@ -13,7 +13,9 @@ On 149 held-out tickets, judged blind in both display orders, the DPO-tuned reso
 
 Exact binomial p on the decisive comparisons = 0.2898.
 
-**Both framings agree: this is not a significant win.** How ties are treated does not rescue it, and the paired per-dimension tests in Phase 5 — which use strictly more of the measurement than this win/loss/tie reduction does — do not find a significant effect either. The honest summary is that DPO moved this model in the right direction on every rubric dimension and that the movement is inside the noise.
+**Both framings agree: this is not a significant win.** How ties are treated does not rescue it, and the paired per-dimension tests in Phase 5 — which use strictly more of the measurement than this win/loss/tie reduction does — do not find a significant effect either.
+
+**But the run could not have detected the effect it found.** At n=149 the smallest resolvable correctness effect is +0.219 and the effect present is +0.124 — 35.6% power, against the 463 tickets that 80.0% power would need. So this is a null result from an underpowered design, which is a different claim from *no effect* and calls for a larger benchmark rather than a different conclusion.
 
 **Where the advantage comes from: 40.3% of the +0.308 total-score gap is correctness.** correctness +0.124, conciseness +0.110, tone +0.041, completeness +0.033.
 
@@ -180,6 +182,19 @@ The win-rate above reduces each ticket to win/loss/tie and then drops the ties, 
 | total | +0.309 | [-0.020, +0.641] | 0.1495 | 130 | 19 |
 
 _`tied` counts tickets where both arms scored identically on that dimension; signed-rank excludes them, so a dimension with most of its pairs tied is being decided by a small minority of tickets._
+
+### Was this run able to detect the effect it found?
+
+A non-significant result has two causes that demand opposite follow-ups — the effect is absent, or the experiment could not have seen it — and a p-value does not distinguish them. On the correctness dimension:
+
+| | |
+|---|---|
+| observed effect | +0.124 (Cohen's dz 0.130) |
+| smallest effect detectable at n=149 | +0.219 |
+| **power to detect the observed effect** | **35.6%** |
+| n needed for 80.0% power | **463** (3.11x this run) |
+
+**This run was underpowered by 3.11x.** It could only have resolved an effect of +0.219 or larger, and the effect present is +0.124. Reporting the null without this is reporting a property of the sample size as though it were a property of the model.
 
 ## Phase 6 — Guardrails
 
