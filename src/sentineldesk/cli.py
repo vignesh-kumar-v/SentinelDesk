@@ -400,6 +400,20 @@ def plot_curves(
     console.print(f"wrote {plot_history(history, out)}")
 
 
+@app.command("plot-confound")
+def plot_confound_cmd(
+    baseline_dir: Path = typer.Option(Path("reports/v1"), help="the earlier version's reports"),
+    current_dir: Path = typer.Option(Path("reports"), help="the current version's reports"),
+    baseline_label: str = typer.Option("v1"),
+    current_label: str = typer.Option("v2"),
+    out: Path = typer.Option(Path("reports/confound.png")),
+) -> None:
+    """Chart the per-dimension score gap and the length ratios across two versions."""
+    from .eval.plots import plot_confound
+
+    console.print(f"wrote {plot_confound(baseline_dir, current_dir, out, baseline_label=baseline_label, current_label=current_label)}")
+
+
 # ------------------------------------------------------------------ phase 3
 @app.command("graph-check")
 def graph_check(
