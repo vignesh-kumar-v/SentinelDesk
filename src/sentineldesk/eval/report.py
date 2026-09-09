@@ -26,7 +26,25 @@ def _pct(x: float) -> str:
     return f"{x * 100:.1f}%"
 
 
-def build_report(reports_dir: Path, out: Path) -> Path:
+def latest_archived_version(reports_dir: Path) -> tuple[str, Path] | None:
+    """The highest-numbered reports/vN directory, which is the run to compare against.
+
+    Hardcoding v1 was fine while there were two versions. Once a third exists, the
+    comparison silently skips the one immediately before the current result and
+    compares against the oldest — which is the least informative pairing and the one
+    most likely to overstate the change.
+    """
+    candidates = []
+    for d in reports_dir.glob("v*"):
+        if d.is_dir() and d.name[1:].isdigit() and (d / "phase5_arena.json").exists():
+            candidates.append((int(d.name[1:]), d))
+    if not candidates:
+        return None
+    n, path = max(candidates)
+    return f"v{n}", path
+
+
+def build_report(reports_dir: Path, out: Path, baseline_dir: Path | None = None) -> Path:
     p0 = _load(reports_dir / "phase0_smoke.json")
     p1t = _load(reports_dir / "phase1_tickets.json")
     p1p = _load(reports_dir / "phase1_pairs.json")
@@ -40,8 +58,16 @@ def build_report(reports_dir: Path, out: Path) -> Path:
     p6 = _load(reports_dir / "phase6_guardrails.json")
     p7 = _load(reports_dir / "phase7_tracing.json")
     p8 = _load(reports_dir / "phase8_terraform.json")
-    v1p1 = _load(reports_dir / "v1" / "phase1_pairs.json")
-    v1p5 = _load(reports_dir / "v1" / "phase5_arena.json")
+    if baseline_dir is not None:
+        base_label, base_path = baseline_dir.name or "baseline", baseline_dir
+    else:
+        found = latest_archived_version(reports_dir)
+        base_label, base_path = found if found else ("v1", reports_dir / "v1")
+    # The current run has no archived directory of its own yet, so its label is one
+    # past the baseline's.
+    cur_label = f"v{int(base_label[1:]) + 1}" if base_label[1:].isdigit() else "current"
+    v1p1 = _load(base_path / "phase1_pairs.json")
+    v1p5 = _load(base_path / "phase5_arena.json")
 
     L: list[str] = []
     add = L.append
@@ -120,16 +146,65 @@ def build_report(reports_dir: Path, out: Path) -> Path:
     else:
         add("_Phase 5 has not been run. No win-rate to report._\n")
 
-    if v1p1 and p1p and v1p5:
-        add("\n## v1 vs v2 — removing the length confound\n")
-        add("v1's result was that DPO learned brevity: 81.7% of the score gain was "
-            "conciseness, and the tuned model reproduced the training pairs' length skew "
-            "almost exactly. The cause was upstream — the contrast prompting strategy was "
-            "verbose by construction, so brevity and preference were correlated before any "
-            "training ran. v2 rebuilds the preference data with length-matched strategies "
-            "and a post-judging balancing step, and re-runs Phases 1-5 unchanged otherwise.\n")
-        add("| | v1 | v2 |")
+    # The archived baseline is the same run as the current one whenever the newest
+    # version has been archived but nothing newer has been produced yet. Rendering the
+    # comparison then yields a table with two identical columns and prose asserting one
+    # of them was wrong — which is exactly the failure that left a stale v1-vs-v1 table
+    # standing in this file once before.
+    same_run = bool(
+        v1p5 and p5
+        and v1p5.get("n") == p5.get("n")
+        and v1p5.get("win_rate_adjusted") == p5.get("win_rate_adjusted")
+        and (v1p1 or {}).get("usable_pairs") == (p1p or {}).get("usable_pairs")
+    )
+    if same_run:
+        add(f"\n_No cross-version comparison: the newest archived run ({base_label}) is the "
+            f"one reported above, so there is nothing to compare it against yet._\n")
+    elif v1p1 and p1p and v1p5:
+        # What changed between the two runs decides what this section is about, so it
+        # is read off the numbers. Hardcoding the v1->v2 confound narrative would
+        # caption a later comparison with an earlier run's story.
+        ratio_before = v1p1.get("length_ratio_chosen_over_rejected", 1.0)
+        ratio_after = p1p.get("length_ratio_chosen_over_rejected", 1.0)
+        confound_fixed = abs(1 - ratio_before) - abs(1 - ratio_after) > 0.1
+        n_before = v1p5.get("n", 0)
+        n_after = (p5 or {}).get("n", 0)
+        grew = n_after > n_before * 1.5
+        pairs_grew = p1p.get("usable_pairs", 0) > v1p1.get("usable_pairs", 0) * 1.5
+
+        headline = " and ".join(
+            [s for s in (
+                "removing the length confound" if confound_fixed else "",
+                "powering the benchmark" if grew else "",
+                "more preference data" if pairs_grew else "",
+            ) if s]
+        ) or "what changed"
+        add(f"\n## {base_label} vs {cur_label} — {headline}\n")
+
+        if confound_fixed:
+            add(f"{base_label}'s result was that DPO learned brevity: most of the score gain "
+                f"was conciseness, and the tuned model reproduced the training pairs' length "
+                f"skew almost exactly. The cause was upstream — the contrast prompting "
+                f"strategy was verbose by construction, so brevity and preference were "
+                f"correlated before any training ran. {cur_label} rebuilds the preference "
+                f"data with length-matched strategies and a post-judging balancing step.\n")
+        if grew or pairs_grew:
+            parts = []
+            if grew:
+                parts.append(f"the held-out set from {n_before} to {n_after} tickets")
+            if pairs_grew:
+                parts.append(
+                    f"the preference data from {v1p1['usable_pairs']} to "
+                    f"{p1p['usable_pairs']} pairs"
+                )
+            add(f"{cur_label} grows " + " and ".join(parts) + ". "
+                f"{base_label} measured a real-looking effect it had no power to resolve, so "
+                f"the question {cur_label} exists to answer is whether that effect survives "
+                "a benchmark large enough to see it.\n")
+
+        add(f"| | {base_label} | {cur_label} |")
         add("|---|---|---|")
+        add(f"| held-out tickets | {n_before} | {n_after} |")
         add(f"| usable pairs | {v1p1['usable_pairs']} | {p1p['usable_pairs']} |")
         add(f"| **length ratio chosen/rejected** | **{v1p1['length_ratio_chosen_over_rejected']}** "
             f"| **{p1p['length_ratio_chosen_over_rejected']}** |")
@@ -153,33 +228,54 @@ def build_report(reports_dir: Path, out: Path) -> Path:
                 f"{p5['length_ratio_tuned_over_base']}x |")
             add(f"| corr(win, being shorter) | {v1p5['corr_win_vs_length_delta']} | "
                 f"{p5['corr_win_vs_length_delta']} |")
+            bpw = ((v1p5.get("paired_tests") or {}).get("correctness") or {}).get("power") or {}
+            cpw = ((p5.get("paired_tests") or {}).get("correctness") or {}).get("power") or {}
+            if bpw and cpw:
+                add(f"| **power on correctness** | **{_pct(bpw['power_at_current_n'])}** | "
+                    f"**{_pct(cpw['power_at_current_n'])}** |")
+                add(f"| smallest detectable effect | {bpw['minimum_detectable_effect']:+.3f} | "
+                    f"{cpw['minimum_detectable_effect']:+.3f} |")
         if p1p.get("length_balancing_applied"):
-            add(f"\n_v2 length balancing dropped {p1p['pairs_dropped_for_length']} pairs to move "
-                f"the ratio from {p1p['length_ratio_before_balancing']} to "
+            add(f"\n_{cur_label} length balancing dropped {p1p['pairs_dropped_for_length']} pairs "
+                f"to move the ratio from {p1p['length_ratio_before_balancing']} to "
                 f"{p1p['length_ratio_after_balancing']}. The residual skew before balancing is "
-                "not the v1 artifact: the strategies are matched at generation, and what remains "
-                "is the judge preferring the more concise response within a pair, which the "
-                "rubric explicitly rewards. Balancing trades some legitimate signal for a "
-                "cleaner test of whether correctness can be learned when brevity is not a free "
-                "win._")
+                f"not the {base_label} artifact: the strategies are matched at generation, and "
+                "what remains is the judge preferring the more concise response within a pair, "
+                "which the rubric explicitly rewards. Balancing trades some legitimate signal "
+                "for a cleaner test of whether correctness can be learned when brevity is not "
+                "a free win._")
         if p5 and p5.get("n"):
             g1 = v1p5["mean_scores"]["dpo_tuned"]["correctness"] - \
                  v1p5["mean_scores"]["base_prompted"]["correctness"]
             g2 = p5["mean_scores"]["dpo_tuned"]["correctness"] - \
                  p5["mean_scores"]["base_prompted"]["correctness"]
-            add(f"\n**What the comparison shows.** Removing the confound cost the headline "
-                f"win-rate ({_pct(v1p5['win_rate_adjusted'])} → {_pct(p5['win_rate_adjusted'])}) "
-                f"and took the result from significant on one framing to significant on "
-                f"neither. It simultaneously more than doubled the correctness gain "
-                f"({g1:+.3f} → {g2:+.3f}) and moved the tuned arm's length from "
-                f"{v1p5['length_ratio_tuned_over_base']}x the baseline to "
-                f"{p5['length_ratio_tuned_over_base']}x. Those are the same fact reported "
-                "two ways: most of v1's apparent advantage was the length artifact, and what "
-                "survives its removal is a real but small correctness effect that 149 "
-                "held-out tickets are not powered to confirm.")
-            add("\nThe v1 number was the more impressive one, and it is the one that was "
-                "wrong. Reporting v2 as the result — and keeping v1 next to it rather than "
-                "quietly replacing it — is the reason for running the comparison at all.")
+            add("\n**What the comparison shows.**")
+            if confound_fixed:
+                add(f"\nRemoving the confound cost the headline win-rate "
+                    f"({_pct(v1p5['win_rate_adjusted'])} → {_pct(p5['win_rate_adjusted'])}) "
+                    f"while more than doubling the correctness gain ({g1:+.3f} → {g2:+.3f}) "
+                    f"and moving the tuned arm's length from "
+                    f"{v1p5['length_ratio_tuned_over_base']}x the baseline to "
+                    f"{p5['length_ratio_tuned_over_base']}x. Those are the same fact reported "
+                    f"two ways: most of {base_label}'s apparent advantage was the length "
+                    "artifact, and what survives its removal is a smaller correctness effect.")
+            if grew:
+                verdict = (
+                    "the effect survives a benchmark built to see it"
+                    if not (p5["win_rate_adjusted_ci95"][0] <= 0.5 <= p5["win_rate_adjusted_ci95"][1])
+                    else "the effect does not survive a benchmark built to see it"
+                )
+                add(f"\n{cur_label} answers the question {base_label} could not: with the "
+                    f"held-out set grown from {n_before} to {n_after} tickets, "
+                    f"**{verdict}**. The win-rate moved "
+                    f"{_pct(v1p5['win_rate_adjusted'])} → {_pct(p5['win_rate_adjusted'])} and "
+                    f"the correctness gain {g1:+.3f} → {g2:+.3f}. A larger sample does not "
+                    "make an effect bigger; it makes the estimate of it tighter, and that is "
+                    "the only thing that changed here.")
+            add(f"\nThe {base_label} number was the more impressive one, and it is the one "
+                f"that was wrong. Reporting {cur_label} as the result — and keeping "
+                f"{base_label} next to it rather than quietly replacing it — is the reason "
+                "for running the comparison at all.")
         add("")
 
     add("\n## Phase 0 — DPO loop verified on a toy batch\n")

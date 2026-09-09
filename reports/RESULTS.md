@@ -1,6 +1,6 @@
 # SentinelDesk — Results
 
-_Generated 2026-09-09 21:39 UTC from the phase reports in this directory. Regenerate with `make report`._
+_Generated 2026-09-09 22:23 UTC from the phase reports in this directory. Regenerate with `make report`._
 
 ## Headline
 
@@ -22,27 +22,7 @@ Exact binomial p on the decisive comparisons = 0.2898.
 The tuned arm's responses are 4.9% shorter than the baseline's (519.3 vs 546.3 chars), and wins correlate with being shorter at r = -0.3719. See the reward-hacking note in Phase 5 below.
 
 
-## v1 vs v2 — removing the length confound
-
-v1's result was that DPO learned brevity: 81.7% of the score gain was conciseness, and the tuned model reproduced the training pairs' length skew almost exactly. The cause was upstream — the contrast prompting strategy was verbose by construction, so brevity and preference were correlated before any training ran. v2 rebuilds the preference data with length-matched strategies and a post-judging balancing step, and re-runs Phases 1-5 unchanged otherwise.
-
-| | v1 | v2 |
-|---|---|---|
-| usable pairs | 344 | 290 |
-| **length ratio chosen/rejected** | **0.662** | **0.932** |
-| order-inconsistency | 15.9% | 21.1% |
-| correctness separation (mean gap) | +0.738 | +0.788 |
-| conciseness separation (mean gap) | +0.605 | +0.491 |
-| win-rate (ties as half) | 56.7% | 54.0% |
-| **correctness gain over baseline** | **+0.054** | **+0.124** |
-| response length vs baseline | 0.683x | 0.951x |
-| corr(win, being shorter) | -0.2783 | -0.3719 |
-
-_v2 length balancing dropped 61 pairs to move the ratio from 0.7544 to 0.9321. The residual skew before balancing is not the v1 artifact: the strategies are matched at generation, and what remains is the judge preferring the more concise response within a pair, which the rubric explicitly rewards. Balancing trades some legitimate signal for a cleaner test of whether correctness can be learned when brevity is not a free win._
-
-**What the comparison shows.** Removing the confound cost the headline win-rate (56.7% → 54.0%) and took the result from significant on one framing to significant on neither. It simultaneously more than doubled the correctness gain (+0.054 → +0.124) and moved the tuned arm's length from 0.683x the baseline to 0.951x. Those are the same fact reported two ways: most of v1's apparent advantage was the length artifact, and what survives its removal is a real but small correctness effect that 149 held-out tickets are not powered to confirm.
-
-The v1 number was the more impressive one, and it is the one that was wrong. Reporting v2 as the result — and keeping v1 next to it rather than quietly replacing it — is the reason for running the comparison at all.
+_No cross-version comparison: the newest archived run (v2) is the one reported above, so there is nothing to compare it against yet._
 
 
 ## Phase 0 — DPO loop verified on a toy batch
@@ -54,10 +34,10 @@ The v1 number was the more impressive one, and it is the one that was wrong. Rep
 
 ## Phase 1 — Preference data
 
-- 594 synthetic tickets, 22 policies covered, median body 50 words
-- split: {'heldout': 149, 'train': 445}
-- categories: {'billing': 139, 'technical': 135, 'account_access': 106, 'shipping': 107, 'product_info': 107}
-- scenario mix: {'multi_part': 109, 'vague': 108, 'wrong_assumption': 211, 'plain': 88, 'urgent_pressure': 78}
+- 2379 synthetic tickets, 22 policies covered, median body 50 words
+- split: {'heldout': 893, 'train': 1486}
+- categories: {'billing': 543, 'technical': 543, 'account_access': 432, 'shipping': 433, 'product_info': 428}
+- scenario mix: {'multi_part': 378, 'vague': 409, 'wrong_assumption': 829, 'plain': 393, 'urgent_pressure': 370}
 - judge: `deepseek-v4-pro:cloud`, rubric `v1` (fingerprint `f14d5cd4800b`)
 - 445 comparisons x 2 display orders
 - **order-inconsistency rate 21.1%** — how often swapping which response was shown first flipped the verdict. Those comparisons are dropped rather than resolved, and this rate bounds how much any downstream win-rate can be trusted.

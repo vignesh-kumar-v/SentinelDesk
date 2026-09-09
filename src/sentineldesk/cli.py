@@ -1072,11 +1072,20 @@ def trace_demo(
 
 
 @app.command("report")
-def report(out: Path = typer.Option(Path("reports/RESULTS.md"))) -> None:
+def report(
+    out: Path = typer.Option(Path("reports/RESULTS.md")),
+    baseline_dir: Path = typer.Option(
+        None, help="version to compare against; defaults to the highest reports/vN"
+    ),
+) -> None:
     """Regenerate the results write-up from whichever phase reports exist."""
-    from .eval.report import build_report
+    from .eval.report import build_report, latest_archived_version
 
-    path = build_report(Paths.reports, out)
+    if baseline_dir is None:
+        found = latest_archived_version(Paths.reports)
+        if found:
+            console.print(f"comparing against [bold]{found[0]}[/] ({found[1]})")
+    path = build_report(Paths.reports, out, baseline_dir=baseline_dir)
     console.print(f"wrote {path}")
 
 
