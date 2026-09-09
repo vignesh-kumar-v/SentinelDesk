@@ -400,6 +400,59 @@ def plot_curves(
     console.print(f"wrote {plot_history(history, out)}")
 
 
+@app.command("scaling")
+def scaling_cmd(
+    pairs: Path = typer.Option(Path("data/prefs/pairs.jsonl")),
+    out_root: Path = typer.Option(Path("artifacts/dpo/scaling")),
+    sizes: str = typer.Option("60,120,240,480,960", help="comma-separated pair counts"),
+    lr: float = typer.Option(8e-6),
+    beta: float = typer.Option(0.1),
+    epochs: int = typer.Option(3),
+    batch_size: int = typer.Option(1),
+    grad_accum: int = typer.Option(16),
+    eval_fraction: float = typer.Option(0.15, help="fixed eval slice, held out once"),
+    base_model: str = typer.Option(""),
+    out: Path = typer.Option(Path("reports/scaling.json")),
+) -> None:
+    """Train the same config on increasing subsets of the preference data.
+
+    Answers the question a null arena result leaves open: is the effect limited by how
+    much preference data there is, or by the model? A rising curve says collect more
+    pairs; a flat one says the 0.5B policy is the ceiling and more pairs are wasted.
+    """
+    from .data.schema import dump_json
+    from .dpo.plots import plot_scaling
+    from .dpo.scaling import run_scaling
+    from .dpo.train import DPOConfig
+
+    base = DPOConfig(
+        base_model=base_model or get_settings().base_model,
+        learning_rate=lr, beta=beta, epochs=epochs, batch_size=batch_size,
+        grad_accum=grad_accum, seed=get_settings().seed,
+    )
+    report = run_scaling(
+        pairs, base, [int(s) for s in sizes.split(",") if s.strip()], out_root,
+        eval_fraction=eval_fraction,
+    )
+    dump_json(out, report)
+
+    table = Table(title="DPO scaling — same config, increasing preference data")
+    for col in ("train pairs", "eval acc", "eval margin", "eval loss", "steps", "wall s"):
+        table.add_column(col)
+    for r in report["runs"]:
+        table.add_row(str(r["train_pairs"]), f"{r['eval_accuracy']:.3f}",
+                      f"{r['eval_margin']:+.3f}", f"{r['eval_loss']:.4f}",
+                      str(r["optimiser_steps"]), f"{r['wall_clock_s']:.0f}")
+    console.print(table)
+    console.print(
+        f"accuracy range {report['accuracy_range']:.3f} against 2*SE "
+        f"{2 * report['accuracy_se']:.3f} on {report['eval_pairs']} fixed eval pairs — "
+        + ("[bold]a trend beyond noise[/]" if report["trend_exceeds_noise"]
+           else "[bold]flat within noise[/]")
+    )
+    console.print(f"wrote {plot_scaling(out, Path('reports/scaling.png'))}")
+
+
 @app.command("plot-confound")
 def plot_confound_cmd(
     baseline_dir: Path = typer.Option(Path("reports/v1"), help="the earlier version's reports"),

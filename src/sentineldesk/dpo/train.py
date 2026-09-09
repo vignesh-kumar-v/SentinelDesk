@@ -132,7 +132,9 @@ def _forward_logps(model, batch: dict, device: str, chunk_size: int = 64) -> tor
     return sequence_logprobs(logits, batch["labels"][:, -keep:].to(device), chunk_size=chunk_size)
 
 
-def train(cfg: DPOConfig, pairs_path: Path) -> dict:
+def train(
+    cfg: DPOConfig, pairs_path: Path, eval_pairs_path: Path | None = None
+) -> dict:
     torch.manual_seed(cfg.seed)
     device = cfg.resolve_device()
     out_dir = Path(cfg.output_dir)
@@ -142,11 +144,19 @@ def train(cfg: DPOConfig, pairs_path: Path) -> dict:
     pairs = read_jsonl(pairs_path, PreferencePair)
     if not pairs:
         raise ValueError(f"no preference pairs in {pairs_path}")
-    n_eval = max(1, int(len(pairs) * cfg.eval_fraction)) if cfg.eval_fraction > 0 else 0
     rng = torch.Generator().manual_seed(cfg.seed)
     perm = torch.randperm(len(pairs), generator=rng).tolist()
-    eval_pairs = [pairs[i] for i in perm[:n_eval]]
-    train_pairs = [pairs[i] for i in perm[n_eval:]]
+    if eval_pairs_path is not None:
+        # An explicit eval set, so runs trained on different amounts of data are
+        # scored on identical pairs. Letting each run carve its own split would vary
+        # the eval set with the training size and confound any comparison across
+        # sizes — the scaling curve would then measure both at once.
+        eval_pairs = read_jsonl(eval_pairs_path, PreferencePair)
+        train_pairs = [pairs[i] for i in perm]
+    else:
+        n_eval = max(1, int(len(pairs) * cfg.eval_fraction)) if cfg.eval_fraction > 0 else 0
+        eval_pairs = [pairs[i] for i in perm[:n_eval]]
+        train_pairs = [pairs[i] for i in perm[n_eval:]]
     log.info("pairs: %d train / %d eval", len(train_pairs), len(eval_pairs))
 
     tok = AutoTokenizer.from_pretrained(cfg.base_model)
