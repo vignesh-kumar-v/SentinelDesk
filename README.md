@@ -13,6 +13,44 @@ write-up cannot drift from the runs. Design choices and the things that broke ar
 
 ---
 
+## The finding this project is actually about
+
+The first version of this pipeline produced a **61.9% win-rate that cleared statistical
+significance** — and it was wrong. The preference data had a length confound: the
+prompting strategy that generated the "chosen" responses was verbose by construction, so
+brevity and preference were correlated before any training ran. DPO learned to be short.
+
+![the confound and its removal](reports/confound.png)
+
+Four fifths of that apparent advantage was conciseness. The tuned model reproduced the
+training data's length skew almost exactly — chosen responses were 0.662x the length of
+rejected ones, and the tuned model then wrote at 0.683x the baseline's length. Those two
+ratios matching is the tell.
+
+So the preference data was rebuilt with length-matched strategies and Phases 1–5 re-run
+unchanged. The confound is gone (both ratios now sit near parity), the correctness gain
+more than doubled, and **the headline win-rate fell to something that no longer clears
+significance.** The worse number is the correct one.
+
+Three things follow from that, and they are what this repo is for:
+
+1. **The result that survives is the one built to be falsifiable.** An A/A null test
+   (identical weights in both arms) scores 61.7% from sampling noise alone — so a
+   61.9% win-rate was never distinguishable from nothing happening, and the interval
+   said so before the confound was found.
+2. **A null result needs a power figure or it is not a result.** The corrected run had
+   **36% power** to detect the effect it measured; 80% power needs 3.1x the held-out
+   set. "Not significant" and "no effect" are different claims and the p-value does not
+   separate them.
+3. **Guards get written from the last incident rather than the property that broke.**
+   A partial re-run once destroyed a completed result; the fix refused runs smaller than
+   the one on disk, which stopped protecting anything the moment the partial landed
+   ([F13](docs/decisions.md), [F15](docs/decisions.md)).
+
+Every number above is reproduced by `make report` from the run artifacts.
+
+---
+
 ## Why the setup looks like this
 
 Most "LLM agent" projects are prompts around an API. The question here is whether
