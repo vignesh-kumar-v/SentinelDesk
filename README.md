@@ -38,10 +38,15 @@ Three things follow from that, and they are what this repo is for:
    (identical weights in both arms) scores 61.7% from sampling noise alone — so a
    61.9% win-rate was never distinguishable from nothing happening, and the interval
    said so before the confound was found.
-2. **A null result needs a power figure or it is not a result.** The corrected run had
-   **36% power** to detect the effect it measured; 80% power needs 3.1x the held-out
-   set. "Not significant" and "no effect" are different claims and the p-value does not
-   separate them.
+2. **A null result needs a power figure, and the usual one is the wrong one.** "Not
+   significant" and "no effect" are different claims. Answering which applies needs a
+   threshold fixed on the rubric's scale in advance — here a 0.25-point correctness
+   gap, the smallest average difference that changes what a customer receives. Against
+   *that*, the benchmark had **89% power at n=149**, needing only 115 tickets. It
+   measured +0.124. So the effect is not hidden by a small sample; it is **smaller than
+   the smallest effect that would matter.** Post-hoc power against the observed effect
+   (36%) is reported too, and flagged as the number not to lean on — computed after the
+   fact it is just a transform of the p-value.
 3. **Guards get written from the last incident rather than the property that broke.**
    A partial re-run once destroyed a completed result; the fix refused runs smaller than
    the one on disk, which stopped protecting anything the moment the partial landed

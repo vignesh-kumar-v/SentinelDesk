@@ -148,6 +148,39 @@ def test_power_analysis_flags_an_underpowered_run():
     assert abs(r["mean_difference"]) < r["minimum_detectable_effect"]
 
 
+def test_prospective_power_does_not_depend_on_the_observed_effect():
+    """The point of a pre-specified threshold: two runs with the same variance and
+    wildly different observed effects must agree on the n needed to detect a fixed
+    effect of interest. Post-hoc power does not have this property, which is why it
+    is the number the report tells you not to lean on."""
+    import random as _r
+    rng = _r.Random(7)
+    # Independent draws, so the paired differences carry real variance; a constant
+    # offset applied to one shared vector would give sd(diff) = 0.
+    a = [rng.gauss(0.0, 1.0) for _ in range(200)]
+    b = [rng.gauss(0.0, 1.0) for _ in range(200)]
+    flat = paired_power_analysis([v + 0.01 for v in a], b, effect_of_interest=0.25)
+    big = paired_power_analysis([v + 0.90 for v in a], b, effect_of_interest=0.25)
+
+    # sd of the differences is unchanged by a constant shift, so the prospective
+    # sample size is identical even though the observed effects differ 90-fold.
+    assert flat["n_for_effect_of_interest"] == big["n_for_effect_of_interest"]
+    assert big["power_at_current_n"] > flat["power_at_current_n"] + 0.5
+
+
+def test_n_for_effect_of_interest_grows_as_the_threshold_tightens():
+    xs = [1.0, 2.0, 0.0, 1.0, 3.0, 2.0, 1.0, 0.0] * 12
+    ys = [1.0] * 96
+    loose = paired_power_analysis(xs, ys, effect_of_interest=0.50)
+    tight = paired_power_analysis(xs, ys, effect_of_interest=0.10)
+    assert tight["n_for_effect_of_interest"] > loose["n_for_effect_of_interest"]
+
+
+def test_power_analysis_carries_the_post_hoc_caveat():
+    r = paired_power_analysis([1.0, 2.0, 1.5] * 20, [1.0, 1.0, 1.0] * 20)
+    assert "post-hoc" in r["post_hoc_caveat"]
+
+
 def test_power_analysis_reports_no_effect_without_dividing_by_zero():
     r = paired_power_analysis([1.0] * 10, [1.0] * 10)
     assert r["effect_size_dz"] == 0.0

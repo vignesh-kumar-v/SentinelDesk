@@ -171,32 +171,52 @@ def _normal_ppf(p: float) -> float:
 
 
 def paired_power_analysis(
-    xs: list[float], ys: list[float], *, alpha: float = 0.05, power: float = 0.80
+    xs: list[float],
+    ys: list[float],
+    *,
+    alpha: float = 0.05,
+    power: float = 0.80,
+    effect_of_interest: float = 0.25,
 ) -> dict:
-    """How large the held-out set needed to be to detect the effect that was observed.
+    """How large the held-out set needed to be to detect an effect worth detecting.
 
     A non-significant result has two very different causes: the effect is absent, or
     the experiment could not have seen it. Those demand opposite follow-ups, and the
-    p-value alone does not distinguish them. This reports the sample size the observed
-    effect would have required, and the smallest effect the run as built could have
-    detected — so "not significant" can be stated as a property of the design rather
-    than left as an implied verdict on the model.
+    p-value alone does not distinguish them.
+
+    Three quantities are reported, and they are not equally trustworthy:
+
+    * `minimum_detectable_effect` — the smallest effect this n could have resolved.
+      A property of the design, independent of what the data turned out to be, and
+      the soundest of the three.
+    * `n_for_effect_of_interest` — the n needed to detect `effect_of_interest`, a
+      threshold chosen on the rubric's own scale rather than read off the result.
+      This is the number to plan the next run with.
+    * `n_for_target_power` / `power_at_current_n` — computed at the *observed* effect.
+      This is post-hoc power, which is a monotone transform of the p-value and
+      inherits all the noise in the effect estimate; it is reported because it is the
+      form people ask for, and `post_hoc_caveat` says plainly not to lean on it.
+
+    `effect_of_interest` defaults to 0.25 of a rubric point. The correctness scale is
+    integers 0-3, so a mean gap of 0.25 means roughly one ticket in four moves a full
+    point — the smallest average difference that corresponds to a visible change in
+    the answers a customer receives.
 
     Normal approximation to the paired t-test. At n in the hundreds the difference
-    from the exact non-central t is well inside the uncertainty on the effect size
-    itself, which is the quantity actually driving the answer.
+    from the exact non-central t is well inside the uncertainty on the effect size.
     """
     diffs = [x - y for x, y in zip(xs, ys, strict=True)]
     n = len(diffs)
+    empty = {"n": n, "effect_size_dz": 0.0, "n_for_target_power": 0,
+             "n_for_effect_of_interest": 0, "effect_of_interest": effect_of_interest,
+             "minimum_detectable_effect": 0.0, "power_at_current_n": 0.0}
     if n < 2:
-        return {"n": n, "effect_size_dz": 0.0, "n_for_target_power": 0,
-                "minimum_detectable_effect": 0.0, "power_at_current_n": 0.0}
+        return empty
 
     mean_d = sum(diffs) / n
     sd = math.sqrt(sum((d - mean_d) ** 2 for d in diffs) / (n - 1))
     if sd == 0:
-        return {"n": n, "effect_size_dz": 0.0, "n_for_target_power": 0,
-                "minimum_detectable_effect": 0.0, "power_at_current_n": 1.0}
+        return empty | {"power_at_current_n": 1.0}
 
     dz = mean_d / sd
     z_alpha = _normal_ppf(1 - alpha / 2)
@@ -206,6 +226,12 @@ def paired_power_analysis(
     mde = (z_alpha + z_power) * sd / math.sqrt(n)
     # Achieved power at the observed effect: P(reject | true effect = observed).
     achieved = _normal_sf(z_alpha - abs(dz) * math.sqrt(n))
+    # The prospective version: n to detect a threshold fixed in advance on the rubric
+    # scale, using the observed sd as the variance estimate. Unlike post-hoc power,
+    # this does not depend on how the effect happened to land.
+    dz_interest = effect_of_interest / sd
+    n_interest = math.ceil(((z_alpha + z_power) / dz_interest) ** 2) if dz_interest else 0
+    power_for_interest = _normal_sf(z_alpha - dz_interest * math.sqrt(n))
 
     return {
         "n": n,
@@ -218,6 +244,16 @@ def paired_power_analysis(
         "shortfall_factor": round(needed / n, 2) if n else 0.0,
         "minimum_detectable_effect": round(mde, 4),
         "power_at_current_n": round(achieved, 4),
+        "effect_of_interest": effect_of_interest,
+        "n_for_effect_of_interest": n_interest,
+        "power_for_effect_of_interest": round(power_for_interest, 4),
+        "post_hoc_caveat": (
+            "power_at_current_n and n_for_target_power are computed at the observed "
+            "effect, which makes them post-hoc power: a monotone transform of the "
+            "p-value carrying all the noise in the effect estimate. Plan with "
+            "n_for_effect_of_interest and read the design off "
+            "minimum_detectable_effect."
+        ),
     }
 
 

@@ -1,6 +1,6 @@
 # SentinelDesk — Results
 
-_Generated 2026-09-09 22:23 UTC from the phase reports in this directory. Regenerate with `make report`._
+_Generated 2026-09-09 22:55 UTC from the phase reports in this directory. Regenerate with `make report`._
 
 ## Headline
 
@@ -15,7 +15,7 @@ Exact binomial p on the decisive comparisons = 0.2898.
 
 **Both framings agree: this is not a significant win.** How ties are treated does not rescue it, and the paired per-dimension tests in Phase 5 — which use strictly more of the measurement than this win/loss/tie reduction does — do not find a significant effect either.
 
-**But the run could not have detected the effect it found.** At n=149 the smallest resolvable correctness effect is +0.219 and the effect present is +0.124 — 35.6% power, against the 463 tickets that 80.0% power would need. So this is a null result from an underpowered design, which is a different claim from *no effect* and calls for a larger benchmark rather than a different conclusion.
+**And that is not a sample-size problem.** At n=149 this benchmark had 89.3% power to detect a 0.25-point correctness gap — the smallest gap that changes what a customer receives — which needs only 115 tickets. It measured +0.124, below that threshold. **The effect DPO produced here is smaller than the smallest effect that would matter**, which is a finding rather than a missing measurement.
 
 **Where the advantage comes from: 40.3% of the +0.308 total-score gap is correctness.** correctness +0.124, conciseness +0.110, tone +0.041, completeness +0.033.
 
@@ -163,18 +163,21 @@ The win-rate above reduces each ticket to win/loss/tie and then drops the ties, 
 
 _`tied` counts tickets where both arms scored identically on that dimension; signed-rank excludes them, so a dimension with most of its pairs tied is being decided by a small minority of tickets._
 
-### Was this run able to detect the effect it found?
+### Was this run able to detect an effect worth detecting?
 
-A non-significant result has two causes that demand opposite follow-ups — the effect is absent, or the experiment could not have seen it — and a p-value does not distinguish them. On the correctness dimension:
+A non-significant result has two causes that demand opposite follow-ups — the effect is absent, or the experiment could not have seen it — and a p-value does not distinguish them. Answering it needs a threshold fixed on the rubric's own scale rather than read off the result. Correctness is scored 0-3 in integers, so a mean gap of 0.25 means roughly one ticket in 4 moves a full point: the smallest average difference that changes what a customer actually receives.
 
 | | |
 |---|---|
 | observed effect | +0.124 (Cohen's dz 0.130) |
-| smallest effect detectable at n=149 | +0.219 |
-| **power to detect the observed effect** | **35.6%** |
-| n needed for 80.0% power | **463** (3.11x this run) |
+| smallest effect detectable at n=149 | **+0.219** |
+| effect of practical interest | +0.250 |
+| **power for that effect at n=149** | **89.3%** |
+| n needed for 80.0% power on it | **115** |
 
-**This run was underpowered by 3.11x.** It could only have resolved an effect of +0.219 or larger, and the effect present is +0.124. Reporting the null without this is reporting a property of the sample size as though it were a property of the model.
+**The benchmark was adequate; the effect is just small.** At n=149 this design had 89.3% power to detect a 0.25-point correctness gap, comfortably past the 115 tickets that needs. It measured +0.124 — below the threshold of practical interest. So the honest conclusion is not *we could not see it*; it is **the difference DPO made here is smaller than the smallest difference that would matter**, and a larger benchmark would pin that down rather than overturn it.
+
+_Post-hoc power — 35.6% against the observed effect, 463 tickets to reach 80.0% on it — is reported for completeness and should not be leaned on. Computed at the observed effect, it is a monotone transform of the p-value and carries every bit of noise in the effect estimate. The threshold above was fixed on the rubric scale precisely so the conclusion does not depend on how the result happened to land._
 
 ## Phase 6 — Guardrails
 

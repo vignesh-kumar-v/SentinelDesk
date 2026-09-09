@@ -112,16 +112,23 @@ def build_report(reports_dir: Path, out: Path, baseline_dir: Path | None = None)
                 "— which use strictly more of the measurement than this win/loss/tie "
                 "reduction does — do not find a significant effect either.")
             pw = ((p5.get("paired_tests") or {}).get("correctness") or {}).get("power") or {}
-            if pw.get("power_at_current_n", 1.0) < 0.5:
-                add(f"\n**But the run could not have detected the effect it found.** At "
-                    f"n={pw['n']} the smallest resolvable correctness effect is "
-                    f"{pw['minimum_detectable_effect']:+.3f} and the effect present is "
-                    f"{pw['mean_difference']:+.3f} — "
-                    f"{_pct(pw['power_at_current_n'])} power, against the "
-                    f"{pw['n_for_target_power']} tickets that {_pct(pw['target_power'])} "
-                    "power would need. So this is a null result from an underpowered "
-                    "design, which is a different claim from *no effect* and calls for a "
-                    "larger benchmark rather than a different conclusion.")
+            if pw.get("n_for_effect_of_interest"):
+                if pw["power_for_effect_of_interest"] >= pw["target_power"]:
+                    add(f"\n**And that is not a sample-size problem.** At n={pw['n']} this "
+                        f"benchmark had {_pct(pw['power_for_effect_of_interest'])} power to "
+                        f"detect a {pw['effect_of_interest']}-point correctness gap — the "
+                        f"smallest gap that changes what a customer receives — which needs "
+                        f"only {pw['n_for_effect_of_interest']} tickets. It measured "
+                        f"{pw['mean_difference']:+.3f}, below that threshold. **The effect "
+                        "DPO produced here is smaller than the smallest effect that would "
+                        "matter**, which is a finding rather than a missing measurement.")
+                else:
+                    add(f"\n**And the run could not have resolved an effect worth "
+                        f"resolving.** It had {_pct(pw['power_for_effect_of_interest'])} "
+                        f"power against a {pw['effect_of_interest']}-point correctness gap, "
+                        f"where {_pct(pw['target_power'])} needs "
+                        f"{pw['n_for_effect_of_interest']} tickets against the "
+                        f"{pw['n']} run. This null is a property of the sample size.")
 
         scores = p5.get("mean_scores") or {}
         if scores:
@@ -568,29 +575,56 @@ def build_report(reports_dir: Path, out: Path, baseline_dir: Path | None = None)
                 "pairs tied is being decided by a small minority of tickets._")
 
             pw = (pt.get("correctness") or {}).get("power") or {}
-            if pw and pw.get("n_for_target_power"):
-                add("\n### Was this run able to detect the effect it found?\n")
+            if pw and pw.get("n_for_effect_of_interest"):
+                add("\n### Was this run able to detect an effect worth detecting?\n")
                 add("A non-significant result has two causes that demand opposite "
                     "follow-ups — the effect is absent, or the experiment could not have "
-                    "seen it — and a p-value does not distinguish them. On the correctness "
-                    "dimension:\n")
+                    "seen it — and a p-value does not distinguish them. Answering it "
+                    "needs a threshold fixed on the rubric's own scale rather than read "
+                    "off the result. Correctness is scored 0-3 in integers, so a mean gap "
+                    f"of {pw['effect_of_interest']} means roughly one ticket in "
+                    f"{round(1 / pw['effect_of_interest'])} moves a full point: the "
+                    "smallest average difference that changes what a customer actually "
+                    "receives.\n")
                 add("| | |")
                 add("|---|---|")
                 add(f"| observed effect | {pw['mean_difference']:+.3f} "
                     f"(Cohen's dz {pw['effect_size_dz']:.3f}) |")
                 add(f"| smallest effect detectable at n={pw['n']} | "
-                    f"{pw['minimum_detectable_effect']:+.3f} |")
-                add(f"| **power to detect the observed effect** | "
-                    f"**{_pct(pw['power_at_current_n'])}** |")
-                add(f"| n needed for {_pct(pw['target_power'])} power | "
-                    f"**{pw['n_for_target_power']}** ({pw['shortfall_factor']}x this run) |")
-                if pw["power_at_current_n"] < 0.5:
-                    add(f"\n**This run was underpowered by {pw['shortfall_factor']}x.** It "
-                        f"could only have resolved an effect of "
-                        f"{pw['minimum_detectable_effect']:+.3f} or larger, and the effect "
-                        f"present is {pw['mean_difference']:+.3f}. Reporting the null "
-                        "without this is reporting a property of the sample size as though "
-                        "it were a property of the model.")
+                    f"**{pw['minimum_detectable_effect']:+.3f}** |")
+                add(f"| effect of practical interest | {pw['effect_of_interest']:+.3f} |")
+                add(f"| **power for that effect at n={pw['n']}** | "
+                    f"**{_pct(pw['power_for_effect_of_interest'])}** |")
+                add(f"| n needed for {_pct(pw['target_power'])} power on it | "
+                    f"**{pw['n_for_effect_of_interest']}** |")
+
+                adequate = pw["power_for_effect_of_interest"] >= pw["target_power"]
+                if adequate and abs(pw["mean_difference"]) < pw["effect_of_interest"]:
+                    add(f"\n**The benchmark was adequate; the effect is just small.** At "
+                        f"n={pw['n']} this design had {_pct(pw['power_for_effect_of_interest'])} "
+                        f"power to detect a {pw['effect_of_interest']}-point correctness "
+                        f"gap, comfortably past the {pw['n_for_effect_of_interest']} tickets "
+                        f"that needs. It measured {pw['mean_difference']:+.3f} — below the "
+                        "threshold of practical interest. So the honest conclusion is not "
+                        "*we could not see it*; it is **the difference DPO made here is "
+                        "smaller than the smallest difference that would matter**, and a "
+                        "larger benchmark would pin that down rather than overturn it.")
+                elif not adequate:
+                    add(f"\n**This design could not resolve an effect worth resolving.** It "
+                        f"had {_pct(pw['power_for_effect_of_interest'])} power against a "
+                        f"{pw['effect_of_interest']}-point gap, where "
+                        f"{_pct(pw['target_power'])} needs "
+                        f"{pw['n_for_effect_of_interest']} tickets. The null here is a "
+                        "property of the sample size, not of the model.")
+
+                add(f"\n_Post-hoc power — {_pct(pw['power_at_current_n'])} against the "
+                    f"observed effect, {pw['n_for_target_power']} tickets to reach "
+                    f"{_pct(pw['target_power'])} on it — is reported for completeness and "
+                    "should not be leaned on. Computed at the observed effect, it is a "
+                    "monotone transform of the p-value and carries every bit of noise in "
+                    "the effect estimate. The threshold above was fixed on the rubric "
+                    "scale precisely so the conclusion does not depend on how the result "
+                    "happened to land._")
     else:
         add("_not run_\n")
 

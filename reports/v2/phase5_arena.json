@@ -115,7 +115,11 @@
         "n_for_target_power": 463,
         "shortfall_factor": 3.11,
         "minimum_detectable_effect": 0.2188,
-        "power_at_current_n": 0.3557
+        "power_at_current_n": 0.3557,
+        "effect_of_interest": 0.25,
+        "n_for_effect_of_interest": 115,
+        "power_for_effect_of_interest": 0.8928,
+        "post_hoc_caveat": "power_at_current_n and n_for_target_power are computed at the observed effect, which makes them post-hoc power: a monotone transform of the p-value carrying all the noise in the effect estimate. Plan with n_for_effect_of_interest and read the design off minimum_detectable_effect."
       }
     },
     "completeness": {
@@ -144,7 +148,11 @@
         "n_for_target_power": 2418,
         "shortfall_factor": 16.23,
         "minimum_detectable_effect": 0.1352,
-        "power_at_current_n": 0.103
+        "power_at_current_n": 0.103,
+        "effect_of_interest": 0.25,
+        "n_for_effect_of_interest": 44,
+        "power_for_effect_of_interest": 0.9994,
+        "post_hoc_caveat": "power_at_current_n and n_for_target_power are computed at the observed effect, which makes them post-hoc power: a monotone transform of the p-value carrying all the noise in the effect estimate. Plan with n_for_effect_of_interest and read the design off minimum_detectable_effect."
       }
     },
     "conciseness": {
@@ -173,7 +181,11 @@
         "n_for_target_power": 430,
         "shortfall_factor": 2.89,
         "minimum_detectable_effect": 0.1881,
-        "power_at_current_n": 0.378
+        "power_at_current_n": 0.378,
+        "effect_of_interest": 0.25,
+        "n_for_effect_of_interest": 85,
+        "power_for_effect_of_interest": 0.9611,
+        "post_hoc_caveat": "power_at_current_n and n_for_target_power are computed at the observed effect, which makes them post-hoc power: a monotone transform of the p-value carrying all the noise in the effect estimate. Plan with n_for_effect_of_interest and read the design off minimum_detectable_effect."
       }
     },
     "tone": {
@@ -202,7 +214,11 @@
         "n_for_target_power": 2266,
         "shortfall_factor": 15.21,
         "minimum_detectable_effect": 0.157,
-        "power_at_current_n": 0.1072
+        "power_at_current_n": 0.1072,
+        "effect_of_interest": 0.25,
+        "n_for_effect_of_interest": 59,
+        "power_for_effect_of_interest": 0.9938,
+        "post_hoc_caveat": "power_at_current_n and n_for_target_power are computed at the observed effect, which makes them post-hoc power: a monotone transform of the p-value carrying all the noise in the effect estimate. Plan with n_for_effect_of_interest and read the design off minimum_detectable_effect."
       }
     },
     "total": {
@@ -231,7 +247,11 @@
         "n_for_target_power": 357,
         "shortfall_factor": 2.4,
         "minimum_detectable_effect": 0.4778,
-        "power_at_current_n": 0.4405
+        "power_at_current_n": 0.4405,
+        "effect_of_interest": 0.75,
+        "n_for_effect_of_interest": 61,
+        "power_for_effect_of_interest": 0.9926,
+        "post_hoc_caveat": "power_at_current_n and n_for_target_power are computed at the observed effect, which makes them post-hoc power: a monotone transform of the p-value carrying all the noise in the effect estimate. Plan with n_for_effect_of_interest and read the design off minimum_detectable_effect."
       }
     }
   },
