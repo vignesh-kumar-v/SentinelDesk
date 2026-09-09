@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import math
+import random
 
 
 def wilson_interval(successes: float, n: int, z: float = 1.96) -> tuple[float, float]:
@@ -40,6 +41,115 @@ def two_sided_binomial_p(successes: int, n: int, p0: float = 0.5) -> float:
     # tolerance so floating-point noise does not exclude the symmetric partner.
     total = sum(pmf(k) for k in range(n + 1) if pmf(k) <= observed * (1 + 1e-9))
     return min(1.0, total)
+
+
+def _normal_sf(z: float) -> float:
+    """Upper-tail probability of the standard normal."""
+    return 0.5 * math.erfc(z / math.sqrt(2.0))
+
+
+def _average_ranks(values: list[float]) -> list[float]:
+    """Ranks starting at 1, with tied values sharing their mean rank."""
+    order = sorted(range(len(values)), key=lambda i: values[i])
+    ranks = [0.0] * len(values)
+    i = 0
+    while i < len(order):
+        j = i
+        while j + 1 < len(order) and values[order[j + 1]] == values[order[i]]:
+            j += 1
+        shared = (i + j) / 2 + 1
+        for k in range(i, j + 1):
+            ranks[order[k]] = shared
+        i = j + 1
+    return ranks
+
+
+def wilcoxon_signed_rank(xs: list[float], ys: list[float]) -> dict:
+    """Two-sided Wilcoxon signed-rank test on paired samples.
+
+    The arena's binomial test throws away almost everything it measures: it reduces
+    each ticket to win/loss/tie and then discards the ties, so 149 paired rubric
+    scores collapse to a coin-flip count over the decisive subset. This test keeps
+    the per-ticket magnitude, and pairs each response with the *other arm's response
+    to the same ticket*, which removes between-ticket difficulty as a source of
+    variance. That pairing is why it is more powerful on the same data.
+
+    Signed-rank rather than a paired t-test because rubric scores are ordinal points
+    on a fixed scale, not measurements from a continuous distribution.
+
+    Zero differences are dropped (Wilcoxon's original handling) and counted in
+    `n_zero`. When most pairs are tied that exclusion is doing a lot of work, so the
+    count is reported alongside the p-value rather than buried.
+    """
+    diffs = [x - y for x, y in zip(xs, ys, strict=True)]
+    nonzero = [d for d in diffs if d != 0.0]
+    n_zero = len(diffs) - len(nonzero)
+    n = len(nonzero)
+    if n < 2:
+        return {"n_pairs": len(diffs), "n_zero": n_zero, "n_used": n,
+                "statistic": 0.0, "z": 0.0, "p_value": 1.0, "significant_at_05": False}
+
+    ranks = _average_ranks([abs(d) for d in nonzero])
+    w_plus = sum(r for d, r in zip(nonzero, ranks, strict=True) if d > 0)
+
+    mean_w = n * (n + 1) / 4.0
+    var_w = n * (n + 1) * (2 * n + 1) / 24.0
+    # Tie correction: groups of equal |d| share a rank, which shrinks the variance of
+    # the statistic. Omitting it inflates z and reports significance that is not there.
+    tie_groups: dict[float, int] = {}
+    for d in nonzero:
+        tie_groups[abs(d)] = tie_groups.get(abs(d), 0) + 1
+    var_w -= sum(t**3 - t for t in tie_groups.values()) / 48.0
+
+    if var_w <= 0:
+        return {"n_pairs": len(diffs), "n_zero": n_zero, "n_used": n,
+                "statistic": round(w_plus, 1), "z": 0.0, "p_value": 1.0,
+                "significant_at_05": False}
+
+    # Continuity correction, applied toward the mean.
+    num = abs(w_plus - mean_w) - 0.5
+    z = max(0.0, num) / math.sqrt(var_w)
+    p = min(1.0, 2.0 * _normal_sf(z))
+    return {
+        "n_pairs": len(diffs),
+        "n_zero": n_zero,
+        "n_used": n,
+        "statistic": round(w_plus, 1),
+        "z": round(z, 4),
+        "p_value": round(p, 5),
+        "significant_at_05": bool(p < 0.05),
+    }
+
+
+def paired_bootstrap_mean(
+    xs: list[float], ys: list[float], *, resamples: int = 10000, seed: int = 1337
+) -> dict:
+    """Percentile bootstrap CI for the mean paired difference (xs - ys).
+
+    Reported next to the signed-rank p-value because a p-value alone says only that a
+    difference exists, not whether it is large enough to matter. On a 0-2 rubric point
+    an interval of [+0.01, +0.20] is a real but negligible effect, and that distinction
+    is the whole question this benchmark is asked to answer.
+
+    Resampling is over *tickets*, so both arms move together and the pairing is kept.
+    """
+    diffs = [x - y for x, y in zip(xs, ys, strict=True)]
+    n = len(diffs)
+    if n == 0:
+        return {"mean_difference": 0.0, "ci95": [0.0, 0.0], "resamples": 0}
+
+    rng = random.Random(seed)
+    means = []
+    for _ in range(resamples):
+        means.append(sum(diffs[rng.randrange(n)] for _ in range(n)) / n)
+    means.sort()
+    lo = means[int(0.025 * resamples)]
+    hi = means[min(resamples - 1, int(0.975 * resamples))]
+    return {
+        "mean_difference": round(sum(diffs) / n, 4),
+        "ci95": [round(lo, 4), round(hi, 4)],
+        "resamples": resamples,
+    }
 
 
 def pearson(xs: list[float], ys: list[float]) -> float:

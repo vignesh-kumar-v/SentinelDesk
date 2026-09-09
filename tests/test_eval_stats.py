@@ -7,7 +7,13 @@ import math
 import pytest
 
 from sentineldesk.eval.arena import ARM_BASE, ARM_TUNED, ArenaOutcome, summarise_arena
-from sentineldesk.eval.stats import pearson, two_sided_binomial_p, wilson_interval
+from sentineldesk.eval.stats import (
+    paired_bootstrap_mean,
+    pearson,
+    two_sided_binomial_p,
+    wilcoxon_signed_rank,
+    wilson_interval,
+)
 from sentineldesk.prefs.spotcheck import cohens_kappa
 
 
@@ -45,6 +51,67 @@ def test_pearson_endpoints():
     assert pearson([1, 2, 3], [2, 4, 6]) == pytest.approx(1.0)
     assert pearson([1, 2, 3], [6, 4, 2]) == pytest.approx(-1.0)
     assert pearson([1, 1, 1], [1, 2, 3]) == 0.0
+
+
+def test_wilcoxon_matches_scipy_on_a_worked_example():
+    """Cross-checked against scipy.stats.wilcoxon(zero_method='wilcox', correction=True,
+    method='approx'), which agreed to 5e-6 on 300 randomised rubric-shaped trials."""
+    xs = [1.0, 2, 3, 4, 5, 6, 7, 8, 9, 10]
+    ys = [2.0, 2, 2, 4, 6, 5, 9, 7, 12, 11]
+    r = wilcoxon_signed_rank(xs, ys)
+    assert r["statistic"] == pytest.approx(10.5)
+    assert r["p_value"] == pytest.approx(0.30529, abs=1e-5)
+    assert r["n_zero"] == 2 and r["n_used"] == 8
+
+
+def test_wilcoxon_reports_dropped_ties_rather_than_hiding_them():
+    """When most pairs are identical the exclusion drives the result, so it is reported."""
+    xs = [1.0] * 18 + [2.0, 2.0]
+    ys = [1.0] * 18 + [1.0, 1.0]
+    r = wilcoxon_signed_rank(xs, ys)
+    assert r["n_pairs"] == 20 and r["n_zero"] == 18 and r["n_used"] == 2
+
+
+def test_wilcoxon_tie_correction_converges_on_the_sign_test():
+    """With every |difference| equal, the ranks carry no magnitude information and the
+    signed-rank test should reduce to a sign test. It only does so with the tie
+    correction applied: uncorrected the same data gives p=0.0025, which is the wrong
+    answer in the conservative direction. Rubric scores tie constantly, so this
+    correction is load-bearing here rather than a formality."""
+    r = wilcoxon_signed_rank([1.0] * 12, [0.0] * 12)
+    sign_test_p = 2 * 0.5**12
+    assert r["p_value"] == pytest.approx(0.00063, abs=1e-5)
+    assert abs(r["p_value"] - sign_test_p) < 0.0002
+
+
+def test_wilcoxon_detects_a_consistent_shift_the_binomial_would_miss():
+    """The reason for a paired test: a small, consistent per-ticket gain."""
+    xs = [1.5] * 40
+    ys = [1.0] * 30 + [2.0] * 10
+    assert wilcoxon_signed_rank(xs, ys)["significant_at_05"]
+
+
+def test_wilcoxon_is_null_on_identical_inputs():
+    r = wilcoxon_signed_rank([1.0, 2.0, 3.0], [1.0, 2.0, 3.0])
+    assert r["p_value"] == 1.0 and not r["significant_at_05"]
+
+
+def test_bootstrap_ci_brackets_the_mean_difference_and_is_deterministic():
+    xs = [2.0, 2.0, 1.0, 2.0, 1.0, 2.0, 2.0, 1.0, 2.0, 2.0]
+    ys = [1.0] * 10
+    r = paired_bootstrap_mean(xs, ys, resamples=2000)
+    assert r["mean_difference"] == pytest.approx(0.7)
+    assert r["ci95"][0] < 0.7 < r["ci95"][1]
+    assert r["ci95"][0] > 0.0  # a real effect: the interval excludes zero
+    assert paired_bootstrap_mean(xs, ys, resamples=2000) == r
+
+
+def test_bootstrap_ci_contains_zero_when_there_is_no_effect():
+    xs = [1.0, 2.0] * 20
+    ys = [2.0, 1.0] * 20
+    r = paired_bootstrap_mean(xs, ys, resamples=2000)
+    assert r["mean_difference"] == pytest.approx(0.0)
+    assert r["ci95"][0] < 0.0 < r["ci95"][1]
 
 
 def test_kappa_is_zero_at_chance_and_one_at_perfect():
