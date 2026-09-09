@@ -179,12 +179,16 @@ def make_human_worksheet(
 ) -> list[dict]:
     """Write a blind worksheet: responses shown as X/Y, judge's label withheld.
 
-    The display order of X and Y is randomised per item and the mapping is stored
-    in a separate answer key, so a reviewer cannot infer the label from position.
+    The display order of X and Y is randomised per item and the mapping goes to a
+    *separate* answer-key file, so the reviewer cannot infer the label from position
+    or read it off the sheet they are filling in. Keeping the key inline — which is
+    what this did originally, despite the docstring — makes the whole exercise
+    decorative: the point of a human gate is that it can disagree with the judge, and
+    it cannot do that if the judge's answer is in the field above.
     """
     rng = random.Random(seed)
     sample = sample_for_check(judgements, n, seed)
-    rows = []
+    rows, key = [], {}
     for j in sample:
         strategies = sorted(j.scores)
         rng.shuffle(strategies)
@@ -198,26 +202,44 @@ def make_human_worksheet(
                 "policy_ids": t.policy_ids,
                 "X": candidates[(strategies[0], j.ticket_id)].text,
                 "Y": candidates[(strategies[1], j.ticket_id)].text,
-                "_key": {"X": strategies[0], "Y": strategies[1]},
-                "_judge_winner": j.winner,
                 "your_label": None,  # filled in as "X", "Y" or "tie"
             }
         )
+        key[j.ticket_id] = {
+            "key": {"X": strategies[0], "Y": strategies[1]},
+            "judge_winner": j.winner,
+        }
     dump_json(out, rows)
+    dump_json(answer_key_path(out), key)
     return rows
 
 
-def score_human_worksheet(path: Path) -> AgreementResult:
+def answer_key_path(worksheet: Path) -> Path:
+    """Sibling of the worksheet, holding the X/Y mapping and the judge's labels."""
+    return worksheet.with_suffix(".key.json")
+
+
+def score_human_worksheet(path: Path, key_path: Path | None = None) -> AgreementResult:
     rows = json.loads(path.read_text(encoding="utf-8"))
+    kp = key_path or answer_key_path(path)
+    if not kp.exists():
+        raise ValueError(f"no answer key at {kp} - it is written alongside the worksheet")
+    key = json.loads(kp.read_text(encoding="utf-8"))
+
     labelled = [r for r in rows if r.get("your_label") in {"X", "Y", "tie"}]
     if not labelled:
         raise ValueError(
             f"{path} has no filled-in 'your_label' fields - label them X / Y / tie first"
         )
+    missing = [r["ticket_id"] for r in labelled if r["ticket_id"] not in key]
+    if missing:
+        raise ValueError(f"answer key {kp} is missing {len(missing)} labelled rows: {missing[:5]}")
+
     human = [
-        r["_key"][r["your_label"]] if r["your_label"] != "tie" else "tie" for r in labelled
+        key[r["ticket_id"]]["key"][r["your_label"]] if r["your_label"] != "tie" else "tie"
+        for r in labelled
     ]
-    judge = [r["_judge_winner"] for r in labelled]
+    judge = [key[r["ticket_id"]]["judge_winner"] for r in labelled]
     meta = [{"ticket_id": r["ticket_id"], "subject": r["subject"]} for r in labelled]
     return _compare(judge, human, meta)
 

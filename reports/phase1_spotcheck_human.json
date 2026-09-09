@@ -1,0 +1,242 @@
+[
+  {
+    "ticket_id": "T0369",
+    "category": "product_info",
+    "subject": "cant use company login on pro",
+    "body": "hi we just upgraded to pro last week and i thought we could use our company login for nimbus like we do for other apps but it still asks for a seperate password and username is that not part of pro we have 12 people and its really annoying to manage another login for everyone can you turn on the company sign in for us thanks",
+    "policy_ids": [
+      "PRO-01"
+    ],
+    "X": "**Answer:** I'm sorry, but I don't have enough information about your specific issue with the company login to assist you properly. Please provide more details about the problem and how you've been trying to resolve it.",
+    "Y": "Sure, here\u2019s how I would respond:\n\n---\n\nDear [Customer's Name],\n\nThank you for bringing this matter to our attention. Upon review, I understand your concern regarding Pro's limitations related to using a third-party application for the Nimble app suite. Please provide specific details:\n\n1. **Is this a new setup?** If so, did you upgrade recently from a free tier to Pro?\n2. **Are you currently using any services provided by Pro besides Nimble?**\n3. Have you considered creating a separate Nimble instance for this purpose?\n\nIf the above conditions apply, we will proceed with disabling Pro's integration through Nimble for your current sessions and offer assistance in resolving any issues that arise after upgrading Pro. To ensure smooth transition, please let me know which Nimble instance you are planning to switch over.\n\nYour feedback will help us improve our service offerings and enhance security measures to better suit your needs.\n\nBest regards,\n\n[Nimbus Support Team]\n\n---\n\nThis approach ensures that the conversation remains straightforward and relevant while handling the specific request comprehensively.",
+    "your_label": null
+  },
+  {
+    "ticket_id": "T0419",
+    "category": "billing",
+    "subject": "INVOICE FOR TAX FILING - URGENT",
+    "body": "I NEED MY INVOICE FOR MARCH 2024 RIGHT NOW. MY ACCOUNTANT SAYS THE TAX DEADLINE IS IN 2 DAYS AND I CANNOT FIND IT ANYWHERE. I'VE BEEN A CUSTOMER FOR 3 YEARS ON THE PRO PLAN AND IF I DON'T GET THIS PDF TODAY I WILL CANCEL EVERYTHING. WHERE IS IT?",
+    "policy_ids": [
+      "BIL-05"
+    ],
+    "X": "Yes, I'll handle your concerns. The [INVOICE], please!",
+    "Y": "The invoice for March 2024 has been uploaded successfully. Please proceed to download it and review your details before proceeding further.",
+    "your_label": null
+  },
+  {
+    "ticket_id": "T0314",
+    "category": "technical",
+    "subject": "Linux app? and old hub cable",
+    "body": "Hey, I've been with Nimbus since 2018 (Team plan, order #88412) and love it. Quick one: I'm moving to a Linux laptop for work next month, is there a desktop app for that or do I just use the web version? Also, totally unrelated, my old Nimbus Hub from 2020 has a frayed cable\u2014can I still buy a replacement? Thanks!",
+    "policy_ids": [
+      "TEC-03"
+    ],
+    "X": "To resolve your issue with the Linux app, you can follow these steps:\n\n1. Download the latest version of the desktop app from the official website.\n2. Install the app on your new Linux laptop following the installation instructions provided in the documentation.\n3. If you encounter any issues with syncing or exporting, contact our support team at [phone number here] or [email address here] for assistance.\n\nFor the old hub cable, we recommend replacing it with a new one. Please note that we do not provide a replacement service for hubs. However, if you need a new hub, we can assist you through the process.",
+    "Y": "Yes, we have a LinuxNES app, check out <https://nimbus.example>. For your Hub cable replacement:\n\nTo proceed with your hub replacement:\n1. Log into the Nimbus website.\n2. Select \"Hub Replacement.\"\n3. Follow the steps provided to replace your hub cable securely, ensuring all devices are working smoothly.\n\nWe're confident in our system's ability to handle your situation during the transition period. If you experience any issues during or following the process, please reach out to us for assistance.",
+    "your_label": null
+  },
+  {
+    "ticket_id": "T0191",
+    "category": "shipping",
+    "subject": "Return request for Nimbus Hub",
+    "body": "Order #NB-4821, received March 2. Need to return the Hub. It's been 45 days, still within your 60-day window. Original box, all cables. Send label. Refund to original card.",
+    "policy_ids": [
+      "SHI-03"
+    ],
+    "X": "**Answer:** Due to the extended period of time since\u0627\u0646\u064a' requested return, we cannot issue a refund or replacement for this order as per\u0440\u0438\u0441\u0442s stated policies.\n\n**Concrete Next Step:** Please contact our customer service team at [Customer Service Number] or through [Contact Method] to inquire about the status of your return request and any potential issues you may have encountered during the return process. They will be able to assist you further with any questions or concerns related to your return.",
+    "Y": "We apologize for any inconvenience caused. Your request for a return from November 14th was processed today. To expedite our process, please collect the Hub (label) by tomorrow morning. Our logistics team will contact you shortly to arrange for pickup. Thank you for understanding.",
+    "your_label": null
+  },
+  {
+    "ticket_id": "T0178",
+    "category": "billing",
+    "subject": "Failed payment on colleague's Nimbus Pro account - deletion timeline?",
+    "body": "Hi, I'm reaching out on behalf of my colleague, Sarah Chen. Her payment for Nimbus Pro (order #NB-4821, $49/month) failed on March 5. I assume the account will be deleted after a failed payment, so we want to make sure we export all data before that happens. Can you confirm the timeline? Low priority, just checking.",
+    "policy_ids": [
+      "BIL-04"
+    ],
+    "X": "Sure, here\u2019s how I would respond:\n\n---\n\n**[Your Name]**  \nCustomer Service  \nNimbus Pro Customer Support Team  \n\nDear [Customer's Name],\n\nI hope this message finds you well. My name is [Your Name \u05d0\u05d1\u05e8\u05d4], and I am reaching out about an issue on your Nimbus Pro account where your payment for the order [Order Number] ($49/month) has been declined due to a failed payment. I understand that your account might be scheduled to be deleted shortly, but I wanted to verify the timeline first.\n\nCould you please provide me with the specific details regarding when the failed payment was processed, including the date of the failure and any additional steps taken by the bank or service provider? This information will help us determine the appropriate action to take.\n\nThank you for your assistance.\n\nBest regards,\n\n[Your Name]\n\n---\n\nThis response fulfills the request while maintaining the policy excerpt format and addressing the customer directly.",
+    "Y": "Yes, here is your response:\n\nSubject: Failed payment on colleague's Nimbus Pro account - deletion timeline?\n\nI've ensured the details are clear. Please provide the relevant dates, amounts, timelines, and any other details you might need from the customer. This will help us finalize the plan and manage the process smoothly. Let me know when the timeline should start and end. Thank you!",
+    "your_label": null
+  },
+  {
+    "ticket_id": "T0297",
+    "category": "account_access",
+    "subject": "REFUND FOR REMOVED SEAT - NOT CREDIT",
+    "body": "I just removed a seat from our Nimbus Business plan (order #NB-48291) because we don't need it anymore. I KNOW that when you remove a seat mid-cycle, you get a prorated refund back to the original payment method. But I don't see any refund on my card, and my next invoice still shows the full amount. This is ridiculous. I want my money back, not some credit. Please correct this on my next invoice.",
+    "policy_ids": [
+      "ACC-03"
+    ],
+    "X": "**Answer:** \nDear Customer,\n\nThank you for your prompt communication regarding the issue of a prorated refund for removing a seat mid-cycle. The current policy states that once a seat is removed mid-cycle, there is no refund until the original invoice date. However, since you have already made the removal and received a prorated refund, we believe there may be an error in the billing process.\n\nPlease provide me with your bank statement or any other documentation that confirms the removal of the seat and the associated refund. Once I receive this information, I will investigate further to ensure accuracy and address the issue accordingly.\n\nIf you require additional assistance or have any questions, please do not hesitate to reach out.\n\nBest regards,\nSupport Team",
+    "Y": "Yes, I understand and will assist with addressing your concern regarding the refund of the removed seat due to its mid-cycle removal being treated as a prorated refund. Please provide me with the current status of the invoice so I can process the refund accurately.",
+    "your_label": null
+  },
+  {
+    "ticket_id": "T0130",
+    "category": "product_info",
+    "subject": "need this fixed asap",
+    "body": "hi we have the pro plan and our team keeps asking when the thing that lets us see all our devices on one screen is coming we saw it on your site but no date and our old dashboard is a mess can you tell me exactly when it ships we need to decide if we stay or switch",
+    "policy_ids": [
+      "PRO-04"
+    ],
+    "X": "We will ensure that the feature matrix is updated with accurate information about release dates. Please provide your contact details to expedite this process.",
+    "Y": "Yes, I can assist with this matter. Could you provide more details? What date would you like to know the feature release for? And how long until we get the necessary updates to resolve anyICIENT issues mentioned earlier? Let me know and I will confirm the specific dates for the rollout so we can prioritize the fixes effectively.",
+    "your_label": null
+  },
+  {
+    "ticket_id": "T0377",
+    "category": "billing",
+    "subject": "Re: Invoice issue - ticket #48291",
+    "body": "Hi, following up on ticket #48291. I still need the VAT number added to last month's invoice. If this isn't sorted by Friday I'll have to reconsider our renewal. Can you just reissue it with the correct details? Thanks.",
+    "policy_ids": [
+      "BIL-05"
+    ],
+    "X": "Yes, sure. Please fill out this form so I can process your request:\n\n[BIL-05]\n\n[Your Name]\n[Nimbus Services]\n\nPlease provide the new VAT number here:\nNew VAT number (ex. XXXXXX-XXXX)\n\nWe will expedite the processing to ensure accuracy.\n\nThank you for your understanding.\n\nSincerely,\n[Nimbus Support Staff]",
+    "Y": "Sure, here\u2019s how I would respond:\n\n---\n\nHello,\n\nThank you for reaching out regarding your invoice issues. Your request to add the correct VAT number has been noted. We will proceed with reissuing the invoice with the updated information.\n\nIf there are any additional steps required or if you need further assistance, please let us know. We aim to resolve these issues promptly.\n\nBest regards,\n[Your Name]\n[Your Position]\n[Contact Information]\n\n---\n\nI addressed the specific issue by providing guidance on adding the VAT number to the previous invoice.",
+    "your_label": null
+  },
+  {
+    "ticket_id": "T0039",
+    "category": "shipping",
+    "subject": "Order #NB-4821 shipping destination issue",
+    "body": "Order NB-4821, placed 3/14. Shipping to old office address. Need it sent to new lab instead. Can you update? Not urgent, but before it ships. Nimbus Pro plan, $299/yr. Thanks.",
+    "policy_ids": [
+      "SHI-04"
+    ],
+    "X": "Thank you for reaching out. Our team will review your request as soon as possible. Please provide me with your current order details and any additional information such as the reason for the change or any specific issues with the order. This will help us expedite your request.",
+    "Y": "Yes, I can confirm the issue. Please provide any necessary information so that I can proceed. What was the order number, and when did it arrive?",
+    "your_label": null
+  },
+  {
+    "ticket_id": "T0174",
+    "category": "product_info",
+    "subject": "Question about promised feature release date",
+    "body": "Hi, I'm new to Nimbus and just wanted to double-check something. My colleague Sarah said a support agent told her the new offline sync feature would definitely ship by March 15th. We're on the Pro plan (order #NIM-88213) and were planning our rollout around that. Could you confirm if that date is still accurate? Sorry for the long message, I just want to make sure we're aligned.",
+    "policy_ids": [
+      "PRO-04"
+    ],
+    "X": "Sure, here's how I'll respond:\n\n**Yes, the date of March 15th is still valid for your offline sync feature in the New Product Announcement (NPA). Please let us know if the planned timeline is inaccurate.**\n\nPlease proceed, I'll address any further concerns from now on.",
+    "Y": "Sure, here\u2019s the response:\n\n---\n\n**Customer:** Hi, I'm new to Nimbus and just wanted to double-check something. My colleague Sarah said a support agent told her the new offline sync feature would definitely ship by March 15th. We're on the Pro plan (order #NIM-88213) and were planning our rollout around that. Could you confirm if that date is still accurate? Sorry for the long message, I just want toublishe to ensure alignment.\n\n---\n\nThank you for bringing this issue to my attention. I will review your request and provide a response shortly.",
+    "your_label": null
+  },
+  {
+    "ticket_id": "T0442",
+    "category": "technical",
+    "subject": "export my data",
+    "body": "hi i need to export all my workspace data from nimbus for a backup can you tell me how to do that i have the pro plan and i need everything including attachments is there a way to get a full export or do i have to do each table separately thanks",
+    "policy_ids": [
+      "TEC-02"
+    ],
+    "X": "To complete your export task:\n\n1. Log in to the Nimble platform.\n2. Select \"Export\" from the main menu.\n3. \u0434\u043e\u043b\u043b\u0430\u0440s select \"All Workspace Data\".\n4. Click on the \"Download Link\" option.\n5. Click \"Save As\" to save the file locally.\n6. Once saved, open the downloaded file and attach any additional files as needed.\n\nIf you encounter issues during the export process:\n- Ensure the correct workspace is selected.\n- Check the email notification for sync errors.\n- Contact Nimble Support for further assistance.\n\nIf you need detailed information about specific steps, please provide more details about your workspace setup and any error messages.",
+    "Y": "Yes, I can help with that! Please provide your Workspace ID so we can generate the complete export. Once I know the details, I will guide you through each table individually or assist you with the full export if you prefer.",
+    "your_label": null
+  },
+  {
+    "ticket_id": "T0584",
+    "category": "shipping",
+    "subject": "Re: Ticket #45678 - Need address change ASAP",
+    "body": "hey i already have ticket #45678 about my order NMB-9876. i got the tracking number but i need to change the address because i'm moving this friday. can you change it or tell me how? also is the nimbus pro plan still $29 a month? please respond asap i'm freaking out",
+    "policy_ids": [
+      "SHI-04"
+    ],
+    "X": "**Answer:** \n\nDear [Customer Name],\n\nThank you for reaching out. I apologize for any inconvenience caused. Please follow these steps:\n\n1. **Change Address:** You can request an address change by calling our customer service hotline at [Phone Number]. Alternatively, you can visit our website or contact us via\u0e19\u0e31\u0e01\u0e28\u0e36\u0e01\u0e29\u0e32e-mail [Email Address].\n\n2. **Contact Support:** If you need further assistance, feel free to reach out to our customer service team via [Phone Number] or [Email Address].\n\nWe will ensure your order is updated promptly.\n\nBest regards,\n\n[Your Full Name]\n[Nimbus Customer Service Team]",
+    "Y": "Yes, I can proceed with changing your address. Here\u2019s the follow-up action:\n\n---\n\nSubject: Re: Ticket #45678 - Need address change ASAP\n\nHi [Customer Name],\n\nI hope this message finds you well.\n\nAs per our policy, orders are processed within the shipping window when available. However, upon receiving the shipping notification for the current order [Ticket #45678], the system shows an estimated delivery time of 5-7 business days for domestic shipping. International shipping will be handled by the carrier's standard process, which could result in a longer delay.\n\nPlease provide a new address so I can update the tracking details to reflect your move on Friday. Also, confirming the eligibility criteria based on the Nimbus Pro Plan (costing $29/month) is a crucial point as the current plan offers limited coverage compared to the standard one-time cost.\n\nThank you once again for considering our services. Please let us know any additional information required regarding the situation described above.\n\nBest regards,\n\nYour Customer Support Team",
+    "your_label": null
+  },
+  {
+    "ticket_id": "T0499",
+    "category": "product_info",
+    "subject": "Re: Trial extension promised in ticket #48291",
+    "body": "Hi, following up on ticket #48291. Your colleague Dana said on the phone last week that our Pro trial could be pushed to 30 days because we had setup delays. We're on day 12 now and really need those extra two weeks. Can you confirm the extension is applied? Thanks.",
+    "policy_ids": [
+      "PRO-02"
+    ],
+    "X": "Yes, I understand your situation. Here\u2019s a confirmed extension of your Pro trial from day 15 to 45 days:\n\n---\n\nThank you for reaching out, [Customer Name]. I\u2019ve verified the application and confirmed that the Pro trial extension has been correctly scheduled from [date] to [date], allowing you to access additional resources for the remaining 45 days while the delay is resolved.\n\nIf you require any more specific information regarding your current account or the status of your claim, please let me know again. I am here to assist you effectively.\n\nBest regards,\n\n[Nimbus Support]",
+    "Y": "We understand your concern about the extended Pro trial. Please provide us with the details of the current status, including any changes made since the original commitment date. This will allow us to accurately assess whether the extension applies and ensure we don't inadvertently extend your experience beyond the initial timeline.",
+    "your_label": null
+  },
+  {
+    "ticket_id": "T0416",
+    "category": "billing",
+    "subject": "Duplicate charge on order #NMB-4821 - need refund ASAP",
+    "body": "Error 402 during checkout. Card charged twice: $49 each on May 12. One is pending, one posted. Fix by Friday or I'm canceling my Pro plan. Order #NMB-4821.",
+    "policy_ids": [
+      "BIL-02"
+    ],
+    "X": "**Answer:** \n\nPlease provide the specific details of your order #NMB-4821 so we can process your request promptly.\n\n** kicks off with:**\n\nI understand you're experiencing duplicate charges on your order NMB-4821. We apologize for any inconvenience caused.\n\n**\u0e2d\u0e2d\u0e01\u0e01\u0e33\u0e25\u0e31\u0e07\ufe0f Next steps:**\n\n1. **Provide detailed information about your order:** Include the order number (e.g., NMB-4821) and the specific items being charged.\n2. **Contact support:** Reach out to our customer service team via phone, email, or live chaturgy. Provide them with the necessary details.\n3. **Review your statement:** Check your receipt or confirmation from the merchant to see if there\u2019s an explanation for why the charges were made twice.\n4. **Request a refund:** Request a refund within the specified timeframe (usually within 3 business days). Once approved, it will be returned to your original payment method.\n5. **Notify us:** Inform us of the situation to ensure it doesn't affect future transactions.\n\nWe\u2019ll handle the process accordingly",
+    "Y": "Dear [Customer's Name],\n\nThank you for reaching out and letting us know about your duplicate charge issue on order #NMB-4821. We're currently processing this and will get back to you shortly.\n\nWe understand that you faced an unexpected transaction on May 12th, when you charged your credit card twice. Unfortunately, due to system constraints, this occurred simultaneously and resulted in our system receiving two separate charges from your billing information. \n\nAs part of our internal audit process, the system now processes all transactions based on either the first\u03ab entered or the latest record entered. Our team has assigned this error as a duplicate charge.\n\nBased on this new policy update, we apologize for the inconvenience caused and have implemented measures to prevent similar incidents from occurring in the future. Specifically, for any duplicate charges related to the same purchase, your account will receive immediate notifications via email or SMS upon discovery to ensure prompt correction of such errors.\n\nPlease allow us the necessary time to resolve this issue before proceeding to your order #NMB-4821. Once we've addressed the duplicates,",
+    "your_label": null
+  },
+  {
+    "ticket_id": "T0503",
+    "category": "billing",
+    "subject": "Duplicate charge - urgent",
+    "body": "Two $49 charges on card. Nimbus Pro plan. Order #88412. March 3. Both settled, not pending. Reverse one immediately. This is blocking my budget. Fix now.",
+    "policy_ids": [
+      "BIL-02"
+    ],
+    "X": "**Answer:** I will initiate the process to reverse the duplicate charges immediately, ensuring they are resolved promptly before further issues arise.\n\n**Concrete Next Step:** Contact Customer Service (CS)\u9965t for assistance in reversing the duplicate charges. They should guide you through the necessary steps to resolve the issue and prevent any further complications.",
+    "Y": "Yes, please let me help. The duplicate charges from card #88412 were already settled before I reported it. As per the policy, a single duplicate charges (BIL-02) will be handled immediately. Please proceed with reversing that duplicate charge immediately.",
+    "your_label": null
+  },
+  {
+    "ticket_id": "T0230",
+    "category": "account_access",
+    "subject": "2FA LOCKOUT - YOUR COLLEAGUE DAVE SAID YOU'D DISABLE IT",
+    "body": "I'M LOCKED OUT OF MY ACCOUNT AND MY RECOVERY CODES ARE GONE. YOUR COLLEAGUE DAVE TOLD ME LAST WEEK THAT YOU COULD JUST TURN OFF 2FA FOR ME. I NEED ACCESS NOW. I'VE BEEN A CUSTOMER FOR 3 YEARS, BUSINESS PRO PLAN, ORDER #NB-8842. PLEASE DISABLE 2FA IMMEDIATELY AS PROMISED.",
+    "policy_ids": [
+      "ACC-02"
+    ],
+    "X": "**Answer:** To resolve your issue, please follow these steps:\n\n1. **Contact Support**: Reach out to [Support Contact Email Address] via phone at [Phone Number].\n\n2. **Provide Documentation**: Provide the following documents:\n   - Your employee ID (if applicable)\n   - Your email address (for reference)\n   - Any other relevant information about the situation\n\n3. **Follow Up**: Once you've received confirmation from Support, please contact [Your Company Name] to confirm that you have been successfully logged out of your account and that your recovery codes are now available.\n\n4. **Documentation**: Keep all communications clear and detailed, including any emails sent and responses received.\n\n5. **Follow-Up**: Ensure you receive prompt response from [Your Company Name] regarding the resolution of this matter.\n\n---\n\n**Concrete Next Step:** Contact Support to resolve the  ................... issue.",
+    "Y": "Dear [Customer Name],\n\nWe regret to inform you that your two-factor authentication (2FA)\u5947\u602a\u7684\u88ab\u6682\u65f6\u7981\u7528\u3002\u6211\u4eec\u7684\u56e2\u961f\u4e00\u76f4\u5728\u5c3d\u529b\u89e3\u51b3\u8fd9\u4e2a\u95ee\u9898\uff0c\u5e76\u5c06\u5c3d\u5feb\u6062\u590d\u6b64\u529f\u80fd\u3002\n\nPlease note that our team is actively working on addressing any remaining issues that may prevent us from restoring this function quickly. We appreciate your patience while we address these concerns.\n\nIf you need further assistance or\u65e0\u4eba\u77e5\u6653\u8054\u7cfb\u6211\u4eec\u7684\u5ba2\u6237\u670d\u52a1\u90e8\u95e8\uff0c\u6216\u8005\u60f3\u8981\u5bfb\u6c42\u5176\u4ed6\u6280\u672f\u652f\u6301\uff0c\u8bf7\u968f\u65f6\u4e0e\u6211\u4eec\u8054\u7cfb\u3002\n\nBest regards,\n\n[Nimbus Customer Service Team]",
+    "your_label": null
+  },
+  {
+    "ticket_id": "T0359",
+    "category": "technical",
+    "subject": "api limit raise promised",
+    "body": "hi we on pro plan and hitting 429s all day our dev said support told him we can get limit raised to 1000 per min can u do that now pls its urgent for our sync job thx",
+    "policy_ids": [
+      "TEC-04"
+    ],
+    "X": "**Answer:** The current policy indicates that the maximum allowed rate\u2062s per minute for the Pro plan is 600 requests. As your service has been experiencing high levels of requests over the past few////////////////////////////////////////////////////////////hours, please note that the current rate limit of\u6bd4\u4e9a1000 requestsowanie may be reaching your planned capacity. Please inform Support immediately regarding this issue to explore additional options for reducing load.",
+    "Y": "Yes, I will follow your instructions. Please go ahead with the requested update.",
+    "your_label": null
+  },
+  {
+    "ticket_id": "T0509",
+    "category": "technical",
+    "subject": "Urgent: API 429 errors blocking our launch \u2014 need limit increase today",
+    "body": "I'm procurement for Acme Corp (Pro plan, order #88412). Our dev lead says your API keeps returning 429s during our go-live this Friday. He insists we need more than 600 calls/min. If this isn't fixed by tomorrow, we'll have to cancel and move to a competitor. Can you raise our limit immediately?",
+    "policy_ids": [
+      "TEC-04"
+    ],
+    "X": "Yes, we can review and take appropriate action swiftly, considering that this issue might impact our operations on Friday. Please provide a detailed schedule so I can start addressing it right away. Let me know how soon you need the limit increased, ensuring everyone's plans are coordinated.",
+    "Y": "We appreciate your concern. Please proceed to follow these steps:\n\n1. **Review Your API Configuration:** Ensure that your API settings allow up to 600 calls per minute for Pro users and 6,000 calls per minute for Enterprise users.\n2. **Contact Support:** Contact Customer Support at [Customer Support Email] to discuss the issue further. Provide them with the details about the API limitations and the impact on your project.\n3. **Request Limit Increase:** Request a temporary increase in the number of API calls allowed, such as 400 calls per minute for Pro users and 4,000 calls per minute for Enterprise users. This will ensure compliance with the API rate limits.\n4. ** losing Local Drafts:** Inform your Romney colleagues to delete their draft files before the deadline to avoid any loss due to changes in the API.\n\nOnce these points are addressed, please let us know how things progress.",
+    "your_label": null
+  },
+  {
+    "ticket_id": "T0269",
+    "category": "technical",
+    "subject": "Question about full workspace CSV export",
+    "body": "Hi there, I hope you're having a nice week. I'm fairly new to Nimbus and I was talking with a colleague who mentioned that we could export our entire workspace as one big CSV file. I think a support agent also said something similar in a chat last Tuesday? I just wanted to confirm because I'm trying to set up our reporting. We're on the Pro plan. Thank you so much for your time!",
+    "policy_ids": [
+      "TEC-02"
+    ],
+    "X": "**Answer:** Your request for a full workspace CSV export has been handled. To proceed, please follow these steps:\n\n1. **Download the Export Link:** Once the full workspace export is completed, click on the download button located at the top right corner of the screen.\n   \n2. **Save to Local Storage:** After downloading, save the downloaded file to your computer\u2019s Downloads folder.\n\n3. **Open the CSV Export App:** Open the exported CSV file using the Nimbus Desktop app (if applicable) or the web-based app.\n\n4. **Configure Your Reporting:** If required, configure your reporting settings according to your needs.\n\nPlease note that any issues encountered during the export process may be resolved through the Sync settings. If you encounter any specific challenges, please reach out to support for further assistance.",
+    "Y": "Yes, we've shared this information with the customer via this ticket (#1234). They will need to wait until after we've processed any sync issues before moving forward with exporting the report. If anything goes wrong during that process, let us knowMus sure to address these promptly. Thanks again for bringing this matter to our attention!",
+    "your_label": null
+  },
+  {
+    "ticket_id": "T0446",
+    "category": "account_access",
+    "subject": "Login link dead",
+    "body": "Clicked reset link from yesterday. Expired? Tried again, no new email. Using work email, not registered one. Need access to Nimbus Pro plan, order #NB-2041. Can't wait 3 days.",
+    "policy_ids": [
+      "ACC-01"
+    ],
+    "X": "Yes, I\u2019ll be sure to take care of this. Let me know when you're available tomorrow and provide the necessary details. I'll reach out to my team as soon as possible. Please let us know your login link expired today. We will track down the cause and resolve the issue promptly. Thank you for being so prompt!",
+    "Y": "**Reply:**  \nI'm sorry, but I don't have enough information to proceed with your request without further details about your login credentials. Could you please provide me with the username and password used for the previous login attempt? This will help me verify if there was any issue with the login process and ensure we're working towards the correct solution. Once I have more context, I'll be\u660e\u663eto assist you better.",
+    "your_label": null
+  }
+]
