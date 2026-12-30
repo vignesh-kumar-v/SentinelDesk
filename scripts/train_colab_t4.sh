@@ -1,18 +1,21 @@
 #!/usr/bin/env bash
 # Colab Tesla T4 (16 GB VRAM) training runner for SentinelDesk (Qwen/Qwen3-1.7B).
+# Automatically reads the real dataset from Google Drive when mounted at
+# /content/drive/MyDrive/SentinelDesk/data/real and backs up checkpoints to Drive.
 #
 # Usage (from repo root on a Colab T4 runtime):
 #   bash scripts/train_colab_t4.sh
 #
 # Optional env overrides:
 #   BASE_MODEL=Qwen/Qwen3-1.7B
+#   DRIVE_DATA_DIR=/content/drive/MyDrive/SentinelDesk/data/real
+#   DRIVE_OUT=/content/drive/MyDrive/SentinelDesk/artifacts/sft_qwen3_1.7b
 #   MAX_TRAIN_SAMPLES=8000     # 0 = all 37,358 real training turns
 #   MAX_VAL_SAMPLES=600
 #   EPOCHS=2
 #   LR=2e-4
 #   LORA_R=16
 #   OUT_DIR=artifacts/sft_qwen3_1.7b
-#   DRIVE_OUT=/content/drive/MyDrive/SentinelDesk/artifacts/sft_qwen3_1.7b
 
 set -euo pipefail
 
@@ -23,7 +26,14 @@ EPOCHS="${EPOCHS:-2}"
 LR="${LR:-2e-4}"
 LORA_R="${LORA_R:-16}"
 OUT_DIR="${OUT_DIR:-artifacts/sft_qwen3_1.7b}"
-DRIVE_OUT="${DRIVE_OUT:-}"
+
+if [[ -d /content/drive/MyDrive ]]; then
+  DRIVE_DATA_DIR="${DRIVE_DATA_DIR:-/content/drive/MyDrive/SentinelDesk/data/real}"
+  DRIVE_OUT="${DRIVE_OUT:-/content/drive/MyDrive/SentinelDesk/artifacts/sft_qwen3_1.7b}"
+else
+  DRIVE_DATA_DIR="${DRIVE_DATA_DIR:-}"
+  DRIVE_OUT="${DRIVE_OUT:-}"
+fi
 
 echo "==> Checking GPU"
 nvidia-smi --query-gpu=name,memory.total --format=csv,noheader || true
@@ -31,18 +41,23 @@ nvidia-smi --query-gpu=name,memory.total --format=csv,noheader || true
 echo "==> Installing sentineldesk into current Colab Python"
 python3 -m pip install -q --no-build-isolation -e .
 
-if [[ ! -f data/real/tickets.jsonl || ! -f data/real/policies.jsonl ]]; then
-  echo "==> Downloading & ingesting 100% real dataset (ABCD + Doc2Dial)"
-  python3 -m sentineldesk.cli ingest-real-data
+if [[ -n "${DRIVE_DATA_DIR}" && -f "${DRIVE_DATA_DIR}/tickets.jsonl" && -f "${DRIVE_DATA_DIR}/policies.jsonl" ]]; then
+  DATA_DIR="${DRIVE_DATA_DIR}"
+  echo "==> Using pre-built real dataset from Google Drive: ${DATA_DIR}"
+elif [[ -f data/real/tickets.jsonl && -f data/real/policies.jsonl ]]; then
+  DATA_DIR="data/real"
+  echo "==> Using local data/real/ dataset"
 else
-  echo "==> Using existing data/real/ dataset"
+  DATA_DIR="${DRIVE_DATA_DIR:-data/real}"
+  echo "==> Dataset not found; downloading & ingesting into ${DATA_DIR}"
+  python3 -m sentineldesk.cli ingest-real-data --out-dir "${DATA_DIR}"
 fi
 
 echo "==> Starting Stage 1 SFT (fp16 base + fp32 LoRA r=${LORA_R}, grad checkpointing)"
 python3 -m sentineldesk.cli train-sft \
   --base-model "${BASE_MODEL}" \
-  --tickets-path data/real/tickets.jsonl \
-  --policies-path data/real/policies.jsonl \
+  --tickets-path "${DATA_DIR}/tickets.jsonl" \
+  --policies-path "${DATA_DIR}/policies.jsonl" \
   --out-dir "${OUT_DIR}" \
   --epochs "${EPOCHS}" \
   --batch-size 1 \

@@ -209,3 +209,29 @@ def test_cli_ingest_real_data_smoke(tmp_path: Path):
     assert res.exit_code == 0, res.output
     assert (out_dir / "tickets.jsonl").exists()
     assert report_path.exists()
+
+
+def test_resolve_gdrive_data_dir_detects_colab_and_mac_mounts(tmp_path: Path, monkeypatch):
+    from sentineldesk.data.ingest_real import resolve_gdrive_data_dir
+
+    monkeypatch.delenv("SD_GDRIVE_DATA_DIR", raising=False)
+    missing = tmp_path / "missing"
+    assert resolve_gdrive_data_dir(colab_root=missing, mac_cloud_root=missing) is None
+
+    colab = tmp_path / "colab_drive"
+    colab.mkdir()
+    assert resolve_gdrive_data_dir(colab_root=colab, mac_cloud_root=missing) == (
+        colab / "SentinelDesk" / "data" / "real"
+    )
+
+    mac_cloud = tmp_path / "cloud"
+    my_drive = mac_cloud / "GoogleDrive-me@example.com" / "My Drive"
+    my_drive.mkdir(parents=True)
+    assert resolve_gdrive_data_dir(colab_root=missing, mac_cloud_root=mac_cloud) == (
+        my_drive / "SentinelDesk" / "data" / "real"
+    )
+
+    monkeypatch.setenv("SD_GDRIVE_DATA_DIR", str(tmp_path / "custom_drive"))
+    assert resolve_gdrive_data_dir(colab_root=missing, mac_cloud_root=missing) == (
+        tmp_path / "custom_drive"
+    )

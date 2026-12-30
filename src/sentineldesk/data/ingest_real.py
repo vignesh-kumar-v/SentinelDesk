@@ -2,6 +2,10 @@
 
 from __future__ import annotations
 
+import json
+import os
+import shutil
+import subprocess
 from collections import Counter, defaultdict
 from pathlib import Path
 from typing import Any
@@ -16,6 +20,87 @@ from .schema import dump_json, write_jsonl
 log = get_logger(__name__)
 
 VALID_SOURCES: frozenset[str] = frozenset({"abcd", "doc2dial"})
+DEFAULT_GDRIVE_SUBPATH = Path("SentinelDesk") / "data" / "real"
+
+
+def resolve_gdrive_data_dir(
+    *,
+    colab_root: Path = Path("/content/drive/MyDrive"),
+    mac_cloud_root: Path | None = None,
+) -> Path | None:
+    """Return a mounted Google Drive target directory if available, else None."""
+    env_dir = os.environ.get("SD_GDRIVE_DATA_DIR", "").strip()
+    if env_dir:
+        return Path(env_dir).expanduser()
+    if colab_root.exists():
+        return colab_root / DEFAULT_GDRIVE_SUBPATH
+    cloud_root = mac_cloud_root or (Path.home() / "Library" / "CloudStorage")
+    if cloud_root.exists():
+        for entry in sorted(cloud_root.glob("GoogleDrive-*")):
+            my_drive = entry / "My Drive"
+            if my_drive.exists():
+                return my_drive / DEFAULT_GDRIVE_SUBPATH
+    return None
+
+
+def _gdrive_find_child(name: str, parent_id: str | None) -> str | None:
+    cmd = ["gdrive", "readonly", "ls"]
+    if parent_id:
+        cmd.append(parent_id)
+    res = subprocess.run(cmd, capture_output=True, text=True, check=False)
+    if res.returncode != 0:
+        return None
+    for line in res.stdout.splitlines():
+        if name in line:
+            # Parse JSON or tabular output from gdrive CLI
+            try:
+                parsed = json.loads(line)
+                if isinstance(parsed, dict) and parsed.get("name") == name:
+                    return str(parsed.get("id"))
+            except json.JSONDecodeError:
+                parts = line.split()
+                if parts and parts[-1] == name:
+                    return parts[0]
+    return None
+
+
+def sync_to_gdrive_cli(
+    files: list[Path],
+    *,
+    folder_parts: tuple[str, ...] = ("SentinelDesk", "data", "real"),
+) -> None:
+    """Upload or update dataset files in Google Drive via the `gdrive` CLI."""
+    if shutil.which("gdrive") is None:
+        raise RuntimeError(
+            "No mounted Google Drive folder found and `gdrive` CLI is not on PATH. "
+            "Either run on Colab with Google Drive mounted at /content/drive/MyDrive, "
+            "install Google Drive for Desktop on macOS, or pass --out-dir explicitly."
+        )
+    parent_id: str | None = None
+    for part in folder_parts:
+        existing = _gdrive_find_child(part, parent_id)
+        if existing:
+            parent_id = existing
+            continue
+        cmd = ["gdrive", "mutate", "mkdir", part]
+        if parent_id:
+            cmd.extend(["--parent", parent_id])
+        res = subprocess.run(cmd, capture_output=True, text=True, check=True)
+        parent_id = _gdrive_find_child(part, parent_id) or res.stdout.strip().split()[-1]
+
+    for path in files:
+        if not path.exists():
+            continue
+        existing = _gdrive_find_child(path.name, parent_id)
+        if existing:
+            log.info("Updating %s in Google Drive (file_id=%s)", path.name, existing)
+            subprocess.run(["gdrive", "mutate", "update", existing, str(path)], check=True)
+        else:
+            log.info("Uploading %s to Google Drive (%s)", path.name, "/".join(folder_parts))
+            cmd = ["gdrive", "mutate", "upload", str(path)]
+            if parent_id:
+                cmd.extend(["--parent", parent_id])
+            subprocess.run(cmd, check=True)
 
 
 def _quantile(values: list[int], q: float) -> float:

@@ -57,30 +57,50 @@ def ingest_real_data_cmd(
         "abcd,doc2dial", help="comma-separated real sources to ingest (abcd,doc2dial)"
     ),
     raw_dir: Path = typer.Option(Path("data/raw"), help="cache directory for raw archives"),
-    out_dir: Path = typer.Option(Path("data/real"), help="output directory for normalized JSONL"),
+    out_dir: Path | None = typer.Option(
+        None,
+        help="output directory (defaults to mounted Google Drive SentinelDesk/data/real if found, else data/real)",
+    ),
     report_path: Path = typer.Option(
         Path("reports/real_dataset_report.json"), help="where to write the dataset quality report"
+    ),
+    upload_gdrive: bool = typer.Option(
+        False, help="after writing locally, upload/update policies.jsonl, tickets.jsonl, and report via gdrive CLI"
     ),
     seed: int = typer.Option(0, help="random seed (0 = use SD_SEED)"),
     force_download: bool = typer.Option(False, help="re-download raw files even if cached"),
     skip_download: bool = typer.Option(False, help="read only from existing raw_dir cache"),
 ) -> None:
     """PHASE 1a: ingest 100% real policy-grounded support data (ABCD + Doc2Dial)."""
-    from .data.ingest_real import ingest_real_data
+    from .data.ingest_real import ingest_real_data, resolve_gdrive_data_dir, sync_to_gdrive_cli
 
     resolved_seed = seed or get_settings().seed
     src_list = [s.strip() for s in sources.split(",") if s.strip()]
+    if out_dir is None:
+        drive_dir = resolve_gdrive_data_dir()
+        target_out_dir = drive_dir if drive_dir is not None else Path("data/real")
+    else:
+        target_out_dir = out_dir
+
     report = ingest_real_data(
         src_list,
         raw_dir=raw_dir,
-        out_dir=out_dir,
+        out_dir=target_out_dir,
         report_path=report_path,
         seed=resolved_seed,
         force_download=force_download,
         skip_download=skip_download,
     )
+    if upload_gdrive:
+        sync_to_gdrive_cli(
+            [
+                target_out_dir / "policies.jsonl",
+                target_out_dir / "tickets.jsonl",
+                report_path,
+            ]
+        )
 
-    table = Table(title=f"Real Support Dataset — {report.total_kept} examples -> {out_dir}")
+    table = Table(title=f"Real Support Dataset — {report.total_kept} examples -> {target_out_dir}")
     table.add_column("metric")
     table.add_column("value")
     for k, v in report.model_dump().items():
