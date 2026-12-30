@@ -34,14 +34,16 @@ class PreferenceDataset(Dataset):
         pairs: list[PreferencePair],
         tokenizer,
         *,
-        max_prompt_tokens: int = 1024,
+        max_prompt_tokens: int = 2048,
         max_response_tokens: int = 512,
         system_prompt: str | None = RESOLUTION_SYSTEM,
+        enable_thinking: bool = False,
     ) -> None:
         self.tokenizer = tokenizer
         self.system_prompt = system_prompt
         self.max_prompt_tokens = max_prompt_tokens
         self.max_response_tokens = max_response_tokens
+        self.enable_thinking = enable_thinking
         self.pairs = pairs
         self.examples = [self._encode(p) for p in pairs]
 
@@ -57,9 +59,17 @@ class PreferenceDataset(Dataset):
         if self.system_prompt:
             messages.append({"role": "system", "content": self.system_prompt})
         messages.append({"role": "user", "content": prompt})
-        ids = self.tokenizer.apply_chat_template(
-            messages, tokenize=True, add_generation_prompt=True
-        )
+        try:
+            ids = self.tokenizer.apply_chat_template(
+                messages,
+                tokenize=True,
+                add_generation_prompt=True,
+                enable_thinking=self.enable_thinking,
+            )
+        except TypeError:
+            ids = self.tokenizer.apply_chat_template(
+                messages, tokenize=True, add_generation_prompt=True
+            )
         # transformers >=5 returns a BatchEncoding here; <5 returns a bare list.
         if hasattr(ids, "keys"):
             ids = ids["input_ids"]

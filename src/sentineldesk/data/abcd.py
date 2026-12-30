@@ -250,7 +250,7 @@ def _merge_turns(raw_turns: list[Any]) -> list[tuple[str, str]]:
         if not isinstance(item, list | tuple) or len(item) < 2:
             continue
         speaker = str(item[0]).strip().lower()
-        text = str(item[1]).strip()
+        text = re.sub(r"\s+", " ", str(item[1])).strip()
         if speaker not in ("customer", "agent") or not text:
             continue
         if merged and merged[-1][0] == speaker:
@@ -264,7 +264,7 @@ def load_abcd(
     abcd_dir: Path,
     *,
     seed: int = 1337,
-    max_distractors: int = 4,
+    max_distractors: int = 2,
 ) -> tuple[list[RealPolicy], list[RealSupportExample]]:
     """Parse ABCD raw files into unified RealPolicy and RealSupportExample lists."""
     with gzip.open(abcd_dir / "abcd_v1.1.json.gz", "rt", encoding="utf-8") as fh:

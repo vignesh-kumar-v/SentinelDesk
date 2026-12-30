@@ -90,12 +90,42 @@ def test_is_filler_response_drops_live_chat_stalls_but_keeps_substantive_replies
     assert is_filler_response("sure!  let me check that. one moment please") is True
     assert is_filler_response("Please hold on a moment while I look into that for you.") is True
     assert is_filler_response("One second please, let me pull that up right now.") is True
+    assert is_filler_response("Is there anything else I can do for you today?") is True
+    assert is_filler_response("Great, is there anything else that I can help you with?") is True
+    assert (
+        is_filler_response(
+            "Your welcome. Thank you for contacting acmecorp, please be safe and stay well."
+        )
+        is True
+    )
+    assert is_filler_response("Thank you for shopping with us. Have a great day!") is True
+    assert is_filler_response("Alright, let me see what I can do.") is True
+    assert is_filler_response("Ok. Give me a moment to find the information") is True
+    assert is_filler_response("a pleasure to help you have a nice day") is True
     assert (
         is_filler_response(
             "Let me check — refunds are processed within 5 business days back to your original payment method."
         )
         is False
     )
+
+
+def test_filter_drops_crowdworker_meta_artifacts():
+    policies = {"abcd:refund": _policy()}
+    examples = [
+        _example(
+            id="e_meta_end",
+            customer_query='just keep in mind what flow you think it is then [End Conversation] and select "not complete"',
+        ),
+        _example(
+            id="e_meta_ignore",
+            gold_response="[ignore] sure one sec can I have your full name or account id?",
+        ),
+        _example(id="e_clean"),
+    ]
+    kept, drops = filter_and_deduplicate(examples, policies)
+    assert [e.id for e in kept] == ["e_clean"]
+    assert drops["meta_artifact"] == 2
 
 
 def test_filter_and_deduplicate_drop_reasons_and_cross_split_dedup():

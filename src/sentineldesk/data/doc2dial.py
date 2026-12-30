@@ -13,7 +13,13 @@ from typing import Any
 import httpx
 
 from ..logging_utils import get_logger
-from .filters import MAX_POLICY_WORDS, chunk_policy_text, stratified_dialogue_split, word_count
+from .filters import (
+    MAX_POLICY_WORDS,
+    chunk_policy_text,
+    clean_utterance,
+    stratified_dialogue_split,
+    word_count,
+)
 from .real_schema import RealPolicy, RealSplit, RealSupportExample
 
 log = get_logger(__name__)
@@ -152,6 +158,28 @@ def _iter_dialogues(payload: dict[str, Any]) -> list[tuple[str, str, dict[str, A
     return rows
 
 
+def _merge_doc2dial_turns(turns: list[dict[str, Any]]) -> list[dict[str, Any]]:
+    """Clean utterances and merge consecutive same-role turns while preserving span references."""
+    merged: list[dict[str, Any]] = []
+    for turn in turns:
+        role = str(turn.get("role", "")).strip().lower()
+        if role not in ("user", "agent"):
+            continue
+        text = clean_utterance(str(turn.get("utterance", "")))
+        if not text:
+            continue
+        refs = list(turn.get("references") or [])
+        da = str(turn.get("da") or "")
+        if merged and merged[-1]["role"] == role:
+            merged[-1]["utterance"] = f"{merged[-1]['utterance']} {text}"
+            merged[-1]["references"].extend(refs)
+            if da and not merged[-1]["da"]:
+                merged[-1]["da"] = da
+        else:
+            merged.append({"role": role, "utterance": text, "references": refs, "da": da})
+    return merged
+
+
 def load_doc2dial(
     doc2dial_dir: Path,
     *,
@@ -186,26 +214,19 @@ def load_doc2dial(
         for domain, doc_id, dial in rows:
             dial_id = str(dial["dial_id"])
             split: RealSplit = fixed_split if fixed_split is not None else split_map[dial_id]
-            turns = dial.get("turns") or []
+            turns = _merge_doc2dial_turns(dial.get("turns") or [])
 
             history: list[dict[str, str]] = []
             pair_idx = 0
             i = 0
             while i < len(turns):
                 cur = turns[i]
-                role = str(cur.get("role", "")).strip().lower()
-                text = str(cur.get("utterance", "")).strip()
-                if not text:
-                    i += 1
-                    continue
-                if (
-                    role == "user"
-                    and i + 1 < len(turns)
-                    and str(turns[i + 1].get("role", "")).strip().lower() == "agent"
-                ):
+                role = cur["role"]
+                text = cur["utterance"]
+                if role == "user" and i + 1 < len(turns) and turns[i + 1]["role"] == "agent":
                     agent_turn = turns[i + 1]
-                    agent_text = str(agent_turn.get("utterance", "")).strip()
-                    refs = agent_turn.get("references") or []
+                    agent_text = agent_turn["utterance"]
+                    refs = agent_turn["references"]
                     gt_pids: list[str] = []
                     for ref in refs:
                         sp_id = str(ref.get("sp_id") or "")
@@ -241,7 +262,7 @@ def load_doc2dial(
                                 metadata={
                                     "doc_id": doc_id,
                                     "turn_index": pair_idx,
-                                    "da": str(agent_turn.get("da") or ""),
+                                    "da": agent_turn["da"],
                                     "query_words": word_count(text),
                                     "response_words": word_count(agent_text),
                                 },

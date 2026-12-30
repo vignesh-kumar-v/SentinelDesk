@@ -48,8 +48,8 @@ class Settings(BaseSettings):
     judge_max_tokens: int = 12000
     judge_concurrency: int = 4
 
-    # --- candidate generation (the model whose outputs become preference pairs)
-    base_model: str = "Qwen/Qwen2.5-0.5B-Instruct"
+    # --- candidate generation / fine-tuning base model
+    base_model: str = "Qwen/Qwen3-1.7B"
     gen_base_url: str = "http://localhost:11434/v1"
     gen_api_key: str = "ollama"
 

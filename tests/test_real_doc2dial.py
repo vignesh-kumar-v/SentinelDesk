@@ -133,3 +133,74 @@ def test_load_doc2dial_chunks_long_sections_remaps_spans_and_splits_by_dialogue(
     va_dials = {e.dialogue_id for e in examples if e.split == "val"}
     assert len(va_dials) == 1 and len(tr_dials) == 9
     assert tr_dials.isdisjoint(va_dials)
+
+
+def test_load_doc2dial_merges_consecutive_turns_and_cleans_citations_and_punctuation(tmp_path: Path):
+    d2d_dir = tmp_path / "doc2dial"
+    d2d_dir.mkdir(parents=True, exist_ok=True)
+    docs = {
+        "doc_data": {
+            "ssa": {
+                "doc_1": {
+                    "doc_id": "doc_1",
+                    "title": "Medicare",
+                    "domain": "ssa",
+                    "spans": {
+                        "1": {
+                            "id_sp": "1",
+                            "id_sec": "sec_1",
+                            "text_sp": "You can enroll in Medicare during your initial enrollment period.",
+                        }
+                    },
+                }
+            }
+        }
+    }
+    train_dials = {
+        "dial_data": {
+            "ssa": {
+                "doc_1": [
+                    {
+                        "dial_id": "d_merge",
+                        "doc_id": "doc_1",
+                        "domain": "ssa",
+                        "turns": [
+                            {
+                                "turn_id": 1,
+                                "role": "user",
+                                "da": "query_condition",
+                                "references": [{"sp_id": "1", "label": "precondition"}],
+                                "utterance": "Hi , I have a question .",
+                            },
+                            {
+                                "turn_id": 2,
+                                "role": "user",
+                                "da": "query_condition",
+                                "references": [{"sp_id": "1", "label": "precondition"}],
+                                "utterance": "When can I enroll in Medicare ?",
+                            },
+                            {
+                                "turn_id": 3,
+                                "role": "agent",
+                                "da": "respond_solution",
+                                "references": [{"sp_id": "1", "label": "solution"}],
+                                "utterance": "You can enroll during your initial enrollment period , [13] as listed online .",
+                            },
+                        ],
+                    }
+                ]
+            }
+        }
+    }
+    (d2d_dir / "doc2dial_doc.json").write_text(json.dumps(docs), encoding="utf-8")
+    (d2d_dir / "doc2dial_dial_train.json").write_text(json.dumps(train_dials), encoding="utf-8")
+    (d2d_dir / "doc2dial_dial_validation.json").write_text(
+        json.dumps({"dial_data": {}}), encoding="utf-8"
+    )
+
+    _, examples = load_doc2dial(d2d_dir, seed=1337)
+    assert len(examples) == 1
+    ex = examples[0]
+    assert ex.conversation_history == []
+    assert ex.customer_query == "Hi, I have a question. When can I enroll in Medicare?"
+    assert ex.gold_response == "You can enroll during your initial enrollment period, as listed online."

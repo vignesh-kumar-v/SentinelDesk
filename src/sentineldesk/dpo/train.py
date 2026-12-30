@@ -28,7 +28,7 @@ log = get_logger(__name__)
 
 @dataclass
 class DPOConfig:
-    base_model: str = "Qwen/Qwen2.5-0.5B-Instruct"
+    base_model: str = "Qwen/Qwen3-1.7B"
     output_dir: str = "artifacts/dpo"
     beta: float = 0.1
     label_smoothing: float = 0.0
@@ -43,7 +43,7 @@ class DPOConfig:
     # so these caps truncate nothing. 256 would have cut 16% of responses, which
     # changes their sequence log-prob and therefore the gradient - a silent bias, not
     # a speed/quality trade.
-    max_prompt_tokens: int = 768
+    max_prompt_tokens: int = 2048
     max_response_tokens: int = 320
     # Peak memory per step, not raw arithmetic, is what governs speed here: a step
     # that fits stays on the GPU, a step that does not thrashes the unified-memory

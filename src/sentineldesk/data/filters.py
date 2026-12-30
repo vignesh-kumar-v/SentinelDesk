@@ -17,8 +17,11 @@ MAX_POLICY_WORDS = 400
 
 _WHITESPACE_RE = re.compile(r"\s+")
 _NON_ALNUM_RE = re.compile(r"[^a-z0-9\s]")
+_FOOTNOTE_RE = re.compile(r"\[\s*\d+\s*\]")
+_SPACE_BEFORE_PUNCT_RE = re.compile(r"\s+([,.;:?!])")
+_META_ARTIFACT_RE = re.compile(r"\[(?:ignore|end\s+conversation)\]", re.IGNORECASE)
 
-# Bounded boilerplate greeting/closing/acknowledgment phrases stripped when testing
+# Bounded boilerplate greeting/closing/acknowledgment/stall phrases stripped when testing
 # whether a reply carries any substantive content beyond polite filler. Every pattern
 # is bounded to the boilerplate phrase itself (never greedy `[^.!?]*`) so comma-joined
 # openings or mid-sentence phrases like "take care" / "no problem" never erase real
@@ -27,19 +30,38 @@ _FILLER_CLAUSE_PATTERNS: tuple[re.Pattern[str], ...] = tuple(
     re.compile(p, re.IGNORECASE)
     for p in (
         r"(?:^|[.!?]\s+)(?:hi|hello|hey|good\s+(?:morning|afternoon|evening))(?:\s+there)?(?:\s+[a-z]{1,20})?\s*[,!.?]?",
-        r"\b(?:you(?:'re|\s+are)\s+(?:very\s+|most\s+)?welcome|my\s+pleasure|glad\s+i\s+could\s+help|happy\s+to\s+help)\s*[,!.?]?",
+        r"\b(?:(?:you(?:'re|\s+are)|your)\s+(?:very\s+|most\s+)?welcome|(?:it\s+was\s+)?(?:a\s+|my\s+)?pleasure(?:\s+to\s+(?:help|assist)(?:\s+you)?)?|glad\s+i\s+could\s+help|happy\s+to\s+help)\s*[,!.?]?",
         r"(?:^|[,!.?]\s+)(?:o\.?k\.?\s+)?no\s+problem(?:\s+at\s+all)?\s*[,!.?]?",
-        r"\b(?:is\s+there\s+)?anything\s+else\s+(?:i\s+can\s+(?:help|assist)\s+(?:you\s+)?with|you\s+need)(?:\s+today)?\s*[.!?]?",
-        r"\b(?:thank\s+you|thanks)(?:\s+so\s+much)?(?:\s+for\s+(?:contacting|reaching\s+out(?:\s+to)?|chatting(?:\s+with)?|your\s+patience|waiting))(?:\s+(?:us|support|customer\s+support|customer\s+service|today))*\s*[,!.?]?",
-        r"\bhave\s+a\s+(?:great|good|wonderful|nice|lovely)\s+(?:day|evening|weekend|rest\s+of\s+your\s+day)\s*[,!.?]?",
+        r"\b(?:is\s+there\s+)?anything\s+else(?:\s+that)?\s+i\s+can\s+(?:(?:help|assist)\s+(?:you\s+)?with|do\s+for\s+you)(?:\s+today)?\s*[.!?]?",
+        r"\b(?:can\s+i\s+(?:help|assist)\s+you\s+with\s+anything\s+else|is\s+that\s+all\s+i\s+can\s+do\s+for\s+you)(?:\s+today)?\s*[.!?]?",
+        r"\b(?:thank\s+you|thanks)(?:\s+so\s+much)?(?:\s+for\s+(?:contacting|reaching\s+out(?:\s+to)?|chatting(?:\s+with)?|shopping(?:\s+with)?|your\s+patience|waiting))(?:\s+(?:us|acmecorp|support|customer\s+support|customer\s+service|today))*\s*[,!.?]?",
+        r"\b(?:i\s+hope\s+you\s+)?have\s+a\s+(?:great|good|wonderful|nice|lovely)\s+(?:day|evening|weekend|rest\s+of\s+your\s+day)\s*[,!.?]?",
+        r"\b(?:please\s+)?(?:be\s+safe(?:\s+and\s+stay\s+well)?|stay\s+(?:safe|well))\s*[,!.?]?",
         r"(?:^|[,!.?]\s+)(?:goodbye|bye|take\s+care|cheers|best\s+regards)\s*[,!.?]?(?=$|\s*[,!.?])",
         # Bounded live-chat stall/hold phrases ("sure! let me check that. one moment please").
-        r"(?:^|[.!?]\s+)(?:sure|ok|okay|certainly|of\s+course|alright|got\s+it|understood)(?:\s+thing)?\s*[,!.?]?",
-        r"\b(?:please\s+)?(?:hold\s+on|hang\s+on|bear\s+with\s+me|give\s+me|just)\s+(?:a\s+|one\s+)?(?:moment|second|sec|minute|min)(?:\s+please)?(?:\s+while\s+i\s+(?:check|look\s+into|pull\s+up|verify)\s+(?:that|this|it)(?:\s+for\s+you)?)?\s*[,!.?]?",
+        r"(?:^|[.!?]\s+)(?:sure|ok|okay|great|awesome|certainly|of\s+course|alright|all\s+right|got\s+it|understood|oh(?:\s+no)?|ah(?:\s+ok)?)(?:\s+thing)?\s*[,!.?]?",
+        r"\b(?:please\s+)?(?:hold\s+on|hang\s+on|bear\s+with\s+me|give\s+me|just)\s+(?:a\s+|one\s+)?(?:moment|second|sec|minute|min)(?:\s+please)?(?:\s+(?:while\s+i\s+|to\s+)(?:check|look\s+into|pull\s+up|verify|find)\s+(?:that|this|it|the\s+information)(?:\s+for\s+you)?)?\s*[,!.?]?",
         r"\b(?:one|just\s+a)\s+(?:moment|second|sec|minute|min)(?:\s+please)?\s*[,!.?]?",
-        r"\b(?:let\s+me|i(?:'ll|\s+will))\s+(?:check|look\s+into|look\s+that\s+up|pull\s+(?:that|it)\s+up)(?:\s+(?:on\s+)?(?:that|this|it))?(?:\s+for\s+you)?(?:\s+(?:right\s+now|right\s+away))?\s*[,!.?—-]?",
+        r"\b(?:let\s+me|i(?:'ll|\s+will|\s+can))\s+(?:check|look\s+into|look\s+that\s+up|pull\s+(?:that|it)\s+up|fix\s+that|see\s+(?:what\s+i\s+can\s+do|how\s+i\s+can\s+help\s+you))(?:\s+(?:on\s+)?(?:that|this|it))?(?:\s+for\s+you)?(?:\s+(?:right\s+now|right\s+away))?\s*[,!.?—-]?",
+        r"\bi\s+am\s+glad\s+to\s+hear(?:\s+(?:you(?:'re|\s+are)\s+)?all\s+set(?:\s+then)?)?\s*[,!.?]?",
     )
 )
+
+
+def clean_utterance(text: str) -> str:
+    """Strip footnote citations, fix detokenized space-before-punctuation, and normalize spaces."""
+    cleaned = _FOOTNOTE_RE.sub("", text)
+    cleaned = _WHITESPACE_RE.sub(" ", cleaned).strip()
+    cleaned = _SPACE_BEFORE_PUNCT_RE.sub(r"\1", cleaned)
+    return _WHITESPACE_RE.sub(" ", cleaned).strip()
+
+
+def has_meta_artifact(ex: RealSupportExample) -> bool:
+    """Return True if customer_query or gold_response contains crowdworker annotation meta-text."""
+    return bool(
+        _META_ARTIFACT_RE.search(ex.customer_query)
+        or _META_ARTIFACT_RE.search(ex.gold_response)
+    )
 
 
 def normalize_text(text: str) -> str:
@@ -111,6 +133,7 @@ def filter_and_deduplicate(
     """Apply quality filters and within/cross-split deduplication with auditable drop counts."""
     drops: dict[str, int] = {
         "missing_grounding": 0,
+        "meta_artifact": 0,
         "short_query": 0,
         "short_response": 0,
         "filler_response": 0,
@@ -127,6 +150,9 @@ def filter_and_deduplicate(
             for pid in ex.ground_truth_policy_ids
         ):
             drops["missing_grounding"] += 1
+            continue
+        if has_meta_artifact(ex):
+            drops["meta_artifact"] += 1
             continue
         if word_count(ex.customer_query) < MIN_QUERY_WORDS:
             drops["short_query"] += 1
