@@ -51,6 +51,43 @@ def dpo_smoke(
 
 
 # ------------------------------------------------------------------ phase 1
+@app.command("ingest-real-data")
+def ingest_real_data_cmd(
+    sources: str = typer.Option(
+        "abcd,doc2dial", help="comma-separated real sources to ingest (abcd,doc2dial)"
+    ),
+    raw_dir: Path = typer.Option(Path("data/raw"), help="cache directory for raw archives"),
+    out_dir: Path = typer.Option(Path("data/real"), help="output directory for normalized JSONL"),
+    report_path: Path = typer.Option(
+        Path("reports/real_dataset_report.json"), help="where to write the dataset quality report"
+    ),
+    seed: int = typer.Option(0, help="random seed (0 = use SD_SEED)"),
+    force_download: bool = typer.Option(False, help="re-download raw files even if cached"),
+    skip_download: bool = typer.Option(False, help="read only from existing raw_dir cache"),
+) -> None:
+    """PHASE 1a: ingest 100% real policy-grounded support data (ABCD + Doc2Dial)."""
+    from .data.ingest_real import ingest_real_data
+
+    resolved_seed = seed or get_settings().seed
+    src_list = [s.strip() for s in sources.split(",") if s.strip()]
+    report = ingest_real_data(
+        src_list,
+        raw_dir=raw_dir,
+        out_dir=out_dir,
+        report_path=report_path,
+        seed=resolved_seed,
+        force_download=force_download,
+        skip_download=skip_download,
+    )
+
+    table = Table(title=f"Real Support Dataset — {report.total_kept} examples -> {out_dir}")
+    table.add_column("metric")
+    table.add_column("value")
+    for k, v in report.model_dump().items():
+        table.add_row(k, json.dumps(v) if isinstance(v, dict) else str(v))
+    console.print(table)
+
+
 @app.command("build-pairs")
 def build_pairs_cmd(
     tickets_path: Path = typer.Option(Path("data/processed/tickets.jsonl")),

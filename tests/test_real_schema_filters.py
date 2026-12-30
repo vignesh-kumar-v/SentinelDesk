@@ -20,19 +20,19 @@ def _policy(pid: str = "abcd:refund", body: str = "Refunds are allowed within 30
 
 
 def _example(**overrides) -> RealSupportExample:
-    base = dict(
-        id="abcd:d1:t1",
-        source="abcd",
-        dialogue_id="d1",
-        domain="order_issue",
-        category="order_issue",
-        conversation_history=[],
-        customer_query="I want a refund for my broken headphones order",
-        gold_response="I can process your refund right away since your order is within the 30-day return window.",
-        ground_truth_policy_ids=["abcd:refund"],
-        distractor_policy_ids=[],
-        split="train",
-    )
+    base = {
+        "id": "abcd:d1:t1",
+        "source": "abcd",
+        "dialogue_id": "d1",
+        "domain": "order_issue",
+        "category": "order_issue",
+        "conversation_history": [],
+        "customer_query": "I want a refund for my broken headphones order",
+        "gold_response": "I can process your refund right away since your order is within the 30-day return window.",
+        "ground_truth_policy_ids": ["abcd:refund"],
+        "distractor_policy_ids": [],
+        "split": "train",
+    }
     base.update(overrides)
     return RealSupportExample(**base)
 
