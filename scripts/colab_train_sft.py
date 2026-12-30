@@ -1,0 +1,495 @@
+#!/usr/bin/env python3
+"""Standalone single-file SFT trainer for Google Colab Tesla T4 (16 GB VRAM).
+
+Zero repo clone and zero package install needed on Colab — uses only stdlib,
+torch, transformers, and tqdm (pre-installed on Colab runtimes).
+
+Usage via Colab CLI:
+    colab upload scripts/colab_train_sft.py
+    colab exec "python3 colab_train_sft.py"
+
+Reads:
+    /content/drive/MyDrive/SentinelDesk/data/real/policies.jsonl
+    /content/drive/MyDrive/SentinelDesk/data/real/tickets.jsonl
+
+Writes (merged standard HuggingFace safetensors checkpoint + metrics):
+    /content/drive/MyDrive/SentinelDesk/artifacts/sft_qwen3_1.7b/checkpoint/
+    /content/drive/MyDrive/SentinelDesk/artifacts/sft_qwen3_1.7b/history.json
+    /content/drive/MyDrive/SentinelDesk/artifacts/sft_qwen3_1.7b/summary.json
+"""
+
+from __future__ import annotations
+
+import argparse
+import json
+import math
+import random
+import time
+from collections import defaultdict
+from dataclasses import dataclass
+from pathlib import Path
+
+import torch
+import torch.nn as nn
+import torch.nn.functional as F
+from torch.utils.data import DataLoader, Dataset
+from tqdm import tqdm
+from transformers import AutoModelForCausalLM, AutoTokenizer
+
+IGNORE_INDEX = -100
+
+# Canonical SentinelDesk prompt — identical to src/sentineldesk/prompts.py so
+# training-time token positions match downstream DPO and serving exactly.
+RESOLUTION_SYSTEM = (
+    "You are a customer support agent. Answer the customer's message using only the "
+    "policy excerpts provided. Be direct and concise: lead with the answer, then the "
+    "concrete next step. Do not invent policy, do not promise anything the excerpts do "
+    "not support, and if the excerpts do not cover the question, say so and offer to "
+    "escalate. Address the customer directly and keep it under 120 words."
+)
+
+DEFAULT_LORA_TARGETS: tuple[str, ...] = (
+    "q_proj",
+    "k_proj",
+    "v_proj",
+    "o_proj",
+    "gate_proj",
+    "up_proj",
+    "down_proj",
+)
+
+
+# ------------------------------------------------------------------ LoRA
+class LoRALinear(nn.Module):
+    """Frozen fp16/bf16 nn.Linear wrapped with trainable fp32 low-rank factors."""
+
+    def __init__(self, base: nn.Linear, *, r: int = 16, alpha: int = 32, dropout: float = 0.05):
+        super().__init__()
+        self.base = base
+        for p in self.base.parameters():
+            p.requires_grad_(False)
+        self.r = r
+        self.alpha = alpha
+        self.scaling = alpha / r
+        self.drop = nn.Dropout(dropout) if dropout > 0 else nn.Identity()
+        device = base.weight.device
+        self.lora_a = nn.Parameter(
+            torch.empty((r, base.in_features), device=device, dtype=torch.float32)
+        )
+        self.lora_b = nn.Parameter(
+            torch.zeros((base.out_features, r), device=device, dtype=torch.float32)
+        )
+        nn.init.kaiming_uniform_(self.lora_a, a=math.sqrt(5))
+
+    def forward(self, x: torch.Tensor) -> torch.Tensor:
+        out = self.base(x)
+        delta = F.linear(F.linear(self.drop(x).float(), self.lora_a), self.lora_b) * self.scaling
+        return out + delta.to(out.dtype)
+
+    @torch.no_grad()
+    def to_merged_linear(self) -> nn.Linear:
+        delta = (self.lora_b @ self.lora_a) * self.scaling
+        self.base.weight.add_(delta.to(self.base.weight.dtype))
+        return self.base
+
+
+def apply_lora(model: nn.Module, *, r: int, alpha: int, dropout: float) -> int:
+    for p in model.parameters():
+        p.requires_grad_(False)
+    targets = set(DEFAULT_LORA_TARGETS)
+    replaced = 0
+    for name, module in list(model.named_modules()):
+        leaf = name.rsplit(".", 1)[-1]
+        if leaf not in targets or not isinstance(module, nn.Linear):
+            continue
+        parent_name = name.rsplit(".", 1)[0] if "." in name else ""
+        parent = model.get_submodule(parent_name) if parent_name else model
+        setattr(parent, leaf, LoRALinear(module, r=r, alpha=alpha, dropout=dropout))
+        replaced += 1
+    return replaced
+
+
+def merge_lora(model: nn.Module) -> int:
+    merged = 0
+    for name, module in list(model.named_modules()):
+        if not isinstance(module, LoRALinear):
+            continue
+        parent_name = name.rsplit(".", 1)[0] if "." in name else ""
+        leaf = name.rsplit(".", 1)[-1]
+        parent = model.get_submodule(parent_name) if parent_name else model
+        setattr(parent, leaf, module.to_merged_linear())
+        merged += 1
+    return merged
+
+
+# ------------------------------------------------------------------ Data & Prompts
+def load_jsonl(path: Path) -> list[dict]:
+    rows = []
+    with path.open(encoding="utf-8") as fh:
+        for line in fh:
+            line = line.strip()
+            if line:
+                rows.append(json.loads(line))
+    return rows
+
+
+def render_user_prompt(
+    ex: dict,
+    policies_by_id: dict[str, dict],
+    *,
+    include_distractors: bool,
+    shuffle_seed: int,
+) -> str:
+    pids: list[str] = []
+    for pid in ex.get("ground_truth_policy_ids") or []:
+        if pid not in pids:
+            pids.append(pid)
+    if include_distractors:
+        for pid in ex.get("distractor_policy_ids") or []:
+            if pid not in pids:
+                pids.append(pid)
+    if len(pids) > 1:
+        random.Random(shuffle_seed).shuffle(pids)
+
+    policy_blocks = []
+    for pid in pids:
+        p = policies_by_id[pid]
+        policy_blocks.append(f"[{p['id']}] {p['title']}\n{' '.join(p['body'].split())}")
+    policies_text = "\n\n".join(policy_blocks) if policy_blocks else "(no policy excerpts available)"
+
+    sections = [f"POLICY EXCERPTS\n{policies_text}"]
+    history = (ex.get("conversation_history") or [])[-10:]
+    if history:
+        lines = []
+        for turn in history:
+            content = str(turn.get("content", "")).strip()
+            if not content:
+                continue
+            role = str(turn.get("role", "")).strip().lower()
+            label = "Customer" if role in ("customer", "user") else "Agent"
+            lines.append(f"{label}: {content}")
+        if lines:
+            sections.append("CONVERSATION HISTORY\n" + "\n".join(lines))
+
+    sections.append(f"CUSTOMER MESSAGE\n{ex['customer_query'].strip()}")
+    sections.append("Write the reply to send to this customer.")
+    return "\n\n".join(sections)
+
+
+def stratified_subsample(examples: list[dict], limit: int, seed: int) -> list[dict]:
+    if limit <= 0 or len(examples) <= limit:
+        out = list(examples)
+        random.Random(seed).shuffle(out)
+        return out
+    by_src: dict[str, list[dict]] = defaultdict(list)
+    for ex in examples:
+        by_src[ex["source"]].append(ex)
+    rng = random.Random(seed)
+    total = len(examples)
+    picked: list[dict] = []
+    for src in sorted(by_src):
+        bucket = list(by_src[src])
+        rng.shuffle(bucket)
+        quota = max(1, round(limit * len(bucket) / total))
+        picked.extend(bucket[:quota])
+    rng.shuffle(picked)
+    return picked[:limit]
+
+
+@dataclass
+class TokenizedRow:
+    input_ids: list[int]
+    labels: list[int]
+
+
+class RealSFTDataset(Dataset):
+    def __init__(
+        self,
+        examples: list[dict],
+        policies_by_id: dict[str, dict],
+        tokenizer,
+        *,
+        max_prompt_tokens: int,
+        max_response_tokens: int,
+        include_distractors: bool,
+        seed: int,
+    ):
+        self.rows: list[TokenizedRow] = []
+        eos = tokenizer.eos_token_id
+        for idx, ex in enumerate(examples):
+            user_text = render_user_prompt(
+                ex,
+                policies_by_id,
+                include_distractors=include_distractors,
+                shuffle_seed=seed + idx,
+            )
+            messages = [
+                {"role": "system", "content": RESOLUTION_SYSTEM},
+                {"role": "user", "content": user_text},
+            ]
+            try:
+                p_ids = tokenizer.apply_chat_template(
+                    messages,
+                    tokenize=True,
+                    add_generation_prompt=True,
+                    enable_thinking=False,
+                )
+            except TypeError:
+                p_ids = tokenizer.apply_chat_template(
+                    messages, tokenize=True, add_generation_prompt=True
+                )
+            if hasattr(p_ids, "keys"):
+                p_ids = p_ids["input_ids"]
+            p_ids = list(p_ids[-max_prompt_tokens:])
+
+            r_ids = list(tokenizer(ex["gold_response"], add_special_tokens=False)["input_ids"])
+            r_ids = r_ids[: max_response_tokens - 1]
+            if eos is not None:
+                r_ids.append(eos)
+
+            self.rows.append(
+                TokenizedRow(
+                    input_ids=p_ids + r_ids,
+                    labels=[IGNORE_INDEX] * len(p_ids) + r_ids,
+                )
+            )
+
+    def __len__(self) -> int:
+        return len(self.rows)
+
+    def __getitem__(self, idx: int) -> TokenizedRow:
+        return self.rows[idx]
+
+
+def collate_left_pad(batch: list[TokenizedRow], pad_token_id: int) -> dict[str, torch.Tensor]:
+    width = max(len(r.input_ids) for r in batch)
+    input_ids = torch.full((len(batch), width), pad_token_id, dtype=torch.long)
+    labels = torch.full((len(batch), width), IGNORE_INDEX, dtype=torch.long)
+    attention = torch.zeros((len(batch), width), dtype=torch.long)
+    for i, r in enumerate(batch):
+        start = width - len(r.input_ids)
+        input_ids[i, start:] = torch.tensor(r.input_ids, dtype=torch.long)
+        labels[i, start:] = torch.tensor(r.labels, dtype=torch.long)
+        attention[i, start:] = 1
+    position_ids = (attention.cumsum(dim=-1) - 1).clamp(min=0)
+    first = int((labels != IGNORE_INDEX).float().argmax(dim=-1).min().item())
+    logits_to_keep = min(width, width - first + 1)
+    return {
+        "input_ids": input_ids,
+        "labels": labels,
+        "attention_mask": attention,
+        "position_ids": position_ids,
+        "logits_to_keep": torch.tensor(logits_to_keep),
+    }
+
+
+# ------------------------------------------------------------------ Loss & Train
+def sequence_avg_nll(
+    logits: torch.Tensor, labels: torch.Tensor, chunk_size: int = 64
+) -> torch.Tensor:
+    logits = logits[:, :-1, :]
+    labels = labels[:, 1:]
+    mask = labels != IGNORE_INDEX
+    safe = labels.masked_fill(~mask, 0)
+    pieces = []
+    for start in range(0, logits.shape[1], chunk_size):
+        stop = start + chunk_size
+        chunk = logits[:, start:stop, :].float()
+        target = safe[:, start:stop]
+        sel = torch.gather(chunk, dim=2, index=target.unsqueeze(2)).squeeze(2)
+        pieces.append(sel - torch.logsumexp(chunk, dim=-1))
+    tok_lp = torch.cat(pieces, dim=1) * mask
+    avg_lp = tok_lp.sum(dim=-1) / mask.sum(dim=-1).clamp(min=1)
+    return -avg_lp.mean()
+
+
+def batch_loss(model, batch: dict[str, torch.Tensor], device: str, chunk_size: int) -> torch.Tensor:
+    keep = int(batch["logits_to_keep"])
+    logits = model(
+        input_ids=batch["input_ids"].to(device),
+        attention_mask=batch["attention_mask"].to(device),
+        position_ids=batch["position_ids"].to(device),
+        logits_to_keep=keep,
+    ).logits
+    return sequence_avg_nll(logits, batch["labels"][:, -keep:].to(device), chunk_size=chunk_size)
+
+
+@torch.no_grad()
+def evaluate(model, loader: DataLoader, device: str, chunk_size: int) -> dict[str, float]:
+    model.eval()
+    losses = [float(batch_loss(model, b, device, chunk_size).item()) for b in loader]
+    mean_loss = sum(losses) / max(len(losses), 1)
+    return {"loss": mean_loss, "ppl": math.exp(min(mean_loss, 20.0))}
+
+
+def lr_at(step: int, total: int, warmup: int, peak: float) -> float:
+    if step < warmup:
+        return peak * (step + 1) / max(warmup, 1)
+    progress = (step - warmup) / max(total - warmup, 1)
+    return peak * 0.5 * (1 + math.cos(math.pi * min(progress, 1.0)))
+
+
+def main() -> None:
+    parser = argparse.ArgumentParser(description="Standalone Colab T4 SFT for SentinelDesk")
+    parser.add_argument("--base-model", default="Qwen/Qwen3-1.7B")
+    parser.add_argument(
+        "--data-dir", default="/content/drive/MyDrive/SentinelDesk/data/real"
+    )
+    parser.add_argument(
+        "--out-dir", default="/content/drive/MyDrive/SentinelDesk/artifacts/sft_qwen3_1.7b"
+    )
+    parser.add_argument("--epochs", type=int, default=2)
+    parser.add_argument("--batch-size", type=int, default=1)
+    parser.add_argument("--grad-accum", type=int, default=16)
+    parser.add_argument("--lr", type=float, default=2e-4)
+    parser.add_argument("--max-train-samples", type=int, default=8000)
+    parser.add_argument("--max-val-samples", type=int, default=600)
+    parser.add_argument("--max-prompt-tokens", type=int, default=2048)
+    parser.add_argument("--max-response-tokens", type=int, default=320)
+    parser.add_argument("--lora-r", type=int, default=16)
+    parser.add_argument("--lora-alpha", type=int, default=32)
+    parser.add_argument("--eval-every", type=int, default=100)
+    parser.add_argument("--seed", type=int, default=1337)
+    args = parser.parse_args()
+
+    torch.manual_seed(args.seed)
+    device = "cuda" if torch.cuda.is_available() else "cpu"
+    if device == "cuda":
+        dtype = torch.bfloat16 if torch.cuda.is_bf16_supported() else torch.float16
+        print(f"GPU: {torch.cuda.get_device_name(0)} | dtype={dtype}")
+    else:
+        dtype = torch.float32
+        print("WARNING: Running on CPU (dtype=float32)")
+
+    data_dir = Path(args.data_dir)
+    out_dir = Path(args.out_dir)
+    out_dir.mkdir(parents=True, exist_ok=True)
+
+    policies = load_jsonl(data_dir / "policies.jsonl")
+    policies_by_id = {p["id"]: p for p in policies}
+    tickets = load_jsonl(data_dir / "tickets.jsonl")
+    train_examples = stratified_subsample(
+        [t for t in tickets if t["split"] == "train"], args.max_train_samples, args.seed
+    )
+    val_examples = stratified_subsample(
+        [t for t in tickets if t["split"] == "val"], args.max_val_samples, args.seed + 1
+    )
+    print(f"Loaded {len(policies)} policies | {len(train_examples)} train / {len(val_examples)} val")
+
+    tok = AutoTokenizer.from_pretrained(args.base_model)
+    if tok.pad_token_id is None:
+        tok.pad_token = tok.eos_token
+
+    train_ds = RealSFTDataset(
+        train_examples,
+        policies_by_id,
+        tok,
+        max_prompt_tokens=args.max_prompt_tokens,
+        max_response_tokens=args.max_response_tokens,
+        include_distractors=True,
+        seed=args.seed,
+    )
+    val_ds = RealSFTDataset(
+        val_examples,
+        policies_by_id,
+        tok,
+        max_prompt_tokens=args.max_prompt_tokens,
+        max_response_tokens=args.max_response_tokens,
+        include_distractors=True,
+        seed=args.seed + 10_000,
+    )
+    collate = lambda b: collate_left_pad(b, tok.pad_token_id)  # noqa: E731
+    train_loader = DataLoader(train_ds, batch_size=args.batch_size, shuffle=True, collate_fn=collate)
+    val_loader = DataLoader(val_ds, batch_size=args.batch_size, shuffle=False, collate_fn=collate)
+
+    model = AutoModelForCausalLM.from_pretrained(args.base_model, torch_dtype=dtype).to(device)
+    model.config.use_cache = False
+    n_lora = apply_lora(model, r=args.lora_r, alpha=args.lora_alpha, dropout=0.05)
+    model.gradient_checkpointing_enable(gradient_checkpointing_kwargs={"use_reentrant": False})
+    if hasattr(model, "enable_input_require_grads"):
+        model.enable_input_require_grads()
+
+    trainable = [p for p in model.parameters() if p.requires_grad]
+    n_train = sum(p.numel() for p in trainable)
+    n_total = sum(p.numel() for p in model.parameters())
+    print(f"LoRA attached to {n_lora} layers: {n_train:,} / {n_total:,} params ({100*n_train/n_total:.2f}%)")
+
+    optim = torch.optim.AdamW(trainable, lr=args.lr, weight_decay=0.01, betas=(0.9, 0.95))
+    steps_per_epoch = math.ceil(len(train_loader) / args.grad_accum)
+    total_steps = steps_per_epoch * args.epochs
+    warmup = max(1, int(total_steps * 0.05))
+    print(f"Total optimiser steps: {total_steps} (warmup {warmup})")
+
+    history: dict[str, list[dict]] = {"steps": [], "evals": []}
+    hist_path = out_dir / "history.json"
+    t0 = time.perf_counter()
+
+    ev0 = evaluate(model, val_loader, device, chunk_size=64)
+    ev0["step"] = 0
+    history["evals"].append(ev0)
+    print(f"[step 0] eval loss={ev0['loss']:.4f} ppl={ev0['ppl']:.2f}")
+
+    global_step = 0
+    for epoch in range(args.epochs):
+        model.train()
+        optim.zero_grad(set_to_none=True)
+        accum_losses: list[float] = []
+        bar = tqdm(train_loader, desc=f"epoch {epoch + 1}/{args.epochs}")
+        for i, batch in enumerate(bar):
+            loss = batch_loss(model, batch, device, chunk_size=64)
+            (loss / args.grad_accum).backward()
+            accum_losses.append(float(loss.item()))
+
+            if (i + 1) % args.grad_accum == 0 or i == len(train_loader) - 1:
+                cur_lr = lr_at(global_step, total_steps, warmup, args.lr)
+                for g in optim.param_groups:
+                    g["lr"] = cur_lr
+                gnorm = float(torch.nn.utils.clip_grad_norm_(trainable, 1.0))
+                optim.step()
+                optim.zero_grad(set_to_none=True)
+
+                mean_loss = sum(accum_losses) / len(accum_losses)
+                accum_losses.clear()
+                global_step += 1
+                row = {
+                    "step": global_step,
+                    "epoch": epoch + (i + 1) / len(train_loader),
+                    "loss": mean_loss,
+                    "ppl": math.exp(min(mean_loss, 20.0)),
+                    "lr": cur_lr,
+                    "grad_norm": gnorm,
+                    "elapsed_s": round(time.perf_counter() - t0, 1),
+                }
+                history["steps"].append(row)
+                bar.set_postfix(loss=f"{mean_loss:.4f}", ppl=f"{row['ppl']:.2f}")
+
+                if global_step % args.eval_every == 0 or global_step == total_steps:
+                    ev = evaluate(model, val_loader, device, chunk_size=64)
+                    ev["step"] = global_step
+                    history["evals"].append(ev)
+                    print(f"[step {global_step}] eval loss={ev['loss']:.4f} ppl={ev['ppl']:.2f}")
+                    model.train()
+                hist_path.write_text(json.dumps(history, indent=2), encoding="utf-8")
+
+    merge_lora(model)
+    ckpt = out_dir / "checkpoint"
+    model.save_pretrained(ckpt, safe_serialization=True)
+    tok.save_pretrained(ckpt)
+
+    summary = {
+        "checkpoint": str(ckpt),
+        "args": vars(args),
+        "device": device,
+        "dtype": str(dtype),
+        "optimiser_steps": global_step,
+        "wall_clock_s": round(time.perf_counter() - t0, 1),
+        "first_eval": history["evals"][0],
+        "last_eval": history["evals"][-1],
+        "last_step": history["steps"][-1] if history["steps"] else {},
+    }
+    (out_dir / "summary.json").write_text(json.dumps(summary, indent=2), encoding="utf-8")
+    print(f"Done! Saved merged HF checkpoint to {ckpt}")
+
+
+if __name__ == "__main__":
+    main()
