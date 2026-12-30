@@ -343,6 +343,80 @@ def _label_worksheet_interactively(worksheet: Path) -> None:
 
 
 # ------------------------------------------------------------------ phase 2
+@app.command("train-sft")
+def train_sft_cmd(
+    tickets_path: Path = typer.Option(Path("data/real/tickets.jsonl")),
+    policies_path: Path = typer.Option(Path("data/real/policies.jsonl")),
+    out_dir: Path = typer.Option(Path("artifacts/sft_qwen3_1.7b")),
+    base_model: str = typer.Option("", help="defaults to SD_BASE_MODEL (Qwen/Qwen3-1.7B)"),
+    epochs: int = typer.Option(2),
+    batch_size: int = typer.Option(1),
+    grad_accum: int = typer.Option(16),
+    lr: float = typer.Option(2e-4),
+    max_train_samples: int = typer.Option(8000, help="0 = use all train examples"),
+    max_val_samples: int = typer.Option(600, help="0 = use all val examples"),
+    max_prompt_tokens: int = typer.Option(2048),
+    max_response_tokens: int = typer.Option(320),
+    use_lora: bool = typer.Option(True, "--use-lora/--full-ft"),
+    lora_r: int = typer.Option(16),
+    lora_alpha: int = typer.Option(32),
+    gradient_checkpointing: bool = typer.Option(True, "--gradient-checkpointing/--no-gradient-checkpointing"),
+    eval_every: int = typer.Option(100),
+    dtype: str = typer.Option("auto", help="auto | float16 | bfloat16 | float32"),
+) -> None:
+    """PHASE 2a: SFT warm-start on real policy-grounded support turns (Colab T4 ready)."""
+    from .dpo.sft import SFTConfig, train_sft
+
+    cfg = SFTConfig(
+        base_model=base_model or get_settings().base_model,
+        tickets_path=str(tickets_path),
+        policies_path=str(policies_path),
+        output_dir=str(out_dir),
+        epochs=epochs,
+        batch_size=batch_size,
+        grad_accum=grad_accum,
+        learning_rate=lr,
+        max_train_samples=max_train_samples,
+        max_val_samples=max_val_samples,
+        max_prompt_tokens=max_prompt_tokens,
+        max_response_tokens=max_response_tokens,
+        use_lora=use_lora,
+        lora_r=lora_r,
+        lora_alpha=lora_alpha,
+        gradient_checkpointing=gradient_checkpointing,
+        eval_every=eval_every,
+        seed=get_settings().seed,
+        dtype=dtype,
+    )
+    summary = train_sft(cfg)
+    (Paths.reports / "phase2_sft_summary.json").write_text(
+        json.dumps(summary, indent=2), encoding="utf-8"
+    )
+
+    table = Table(title="Phase 2a — SFT warm-start")
+    for k in (
+        "checkpoint",
+        "base_model",
+        "device",
+        "dtype",
+        "use_lora",
+        "optimiser_steps",
+        "train_examples",
+        "val_examples",
+        "wall_clock_s",
+    ):
+        table.add_row(k, str(summary[k]))
+    for label, key in (
+        ("first eval", "first_eval"),
+        ("last eval", "last_eval"),
+        ("last step", "last_step"),
+    ):
+        row = summary.get(key) or {}
+        if row:
+            table.add_row(label, f"loss {row['loss']:.4f}  ppl {row['ppl']:.2f}")
+    console.print(table)
+
+
 @app.command("train-dpo")
 def train_dpo(
     pairs: Path = typer.Option(Path("data/prefs/pairs.jsonl")),
@@ -350,13 +424,17 @@ def train_dpo(
     beta: float = typer.Option(0.1),
     lr: float = typer.Option(5e-7),
     epochs: int = typer.Option(2),
-    batch_size: int = typer.Option(2),
-    grad_accum: int = typer.Option(8),
+    batch_size: int = typer.Option(1),
+    grad_accum: int = typer.Option(16),
     label_smoothing: float = typer.Option(0.0, help="cDPO; set to the judge's measured error rate"),
     base_model: str = typer.Option(""),
-    dtype: str = typer.Option("float32"),
+    use_lora: bool = typer.Option(True, "--use-lora/--full-ft"),
+    lora_r: int = typer.Option(16),
+    lora_alpha: int = typer.Option(32),
+    gradient_checkpointing: bool = typer.Option(True, "--gradient-checkpointing/--no-gradient-checkpointing"),
+    dtype: str = typer.Option("auto", help="auto | float16 | bfloat16 | float32"),
 ) -> None:
-    """PHASE 2: DPO fine-tune the resolution model on the preference pairs."""
+    """PHASE 2b: DPO fine-tune the resolution model on the preference pairs."""
     from .dpo.plots import plot_history
     from .dpo.train import DPOConfig, train
 
@@ -364,6 +442,8 @@ def train_dpo(
         base_model=base_model or get_settings().base_model,
         output_dir=str(out_dir), beta=beta, learning_rate=lr, epochs=epochs,
         batch_size=batch_size, grad_accum=grad_accum, label_smoothing=label_smoothing,
+        use_lora=use_lora, lora_r=lora_r, lora_alpha=lora_alpha,
+        gradient_checkpointing=gradient_checkpointing,
         seed=get_settings().seed, dtype=dtype,
     )
     summary = train(cfg, pairs)

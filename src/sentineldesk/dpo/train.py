@@ -21,7 +21,9 @@ from transformers import AutoModelForCausalLM, AutoTokenizer
 from ..data.schema import PreferencePair, read_jsonl
 from ..logging_utils import get_logger
 from .dataset import DPOCollator, PreferenceDataset
+from .lora import DEFAULT_LORA_TARGETS, apply_lora, count_parameters, merge_lora
 from .loss import dpo_loss, sequence_kl, sequence_logprobs
+from .sft import resolve_dtype
 
 log = get_logger(__name__)
 
@@ -55,7 +57,13 @@ class DPOConfig:
     log_every: int = 1
     seed: int = 1337
     device: str = "auto"
-    dtype: str = "bfloat16"
+    dtype: str = "auto"
+    use_lora: bool = False
+    lora_r: int = 16
+    lora_alpha: int = 32
+    lora_dropout: float = 0.05
+    gradient_checkpointing: bool = False
+    enable_thinking: bool = False
     # Precomputing reference log-probs once and freeing the reference model halves
     # peak memory and removes a second forward pass from every step. Set False to
     # keep the reference model resident (needed if you ever make it non-static).
@@ -71,9 +79,7 @@ class DPOConfig:
         return "cpu"
 
     def torch_dtype(self) -> torch.dtype:
-        return {"float32": torch.float32, "bfloat16": torch.bfloat16, "float16": torch.float16}[
-            self.dtype
-        ]
+        return resolve_dtype(self.resolve_device(), self.dtype)
 
 
 @dataclass
@@ -166,6 +172,7 @@ def train(
     ds_kwargs = {
         "max_prompt_tokens": cfg.max_prompt_tokens,
         "max_response_tokens": cfg.max_response_tokens,
+        "enable_thinking": cfg.enable_thinking,
     }
     train_ds = PreferenceDataset(train_pairs, tok, **ds_kwargs)
     collate = DPOCollator(pad_token_id=tok.pad_token_id)
@@ -184,25 +191,64 @@ def train(
     dtype = cfg.torch_dtype()
     policy = AutoModelForCausalLM.from_pretrained(cfg.base_model, dtype=dtype).to(device)
     policy.config.use_cache = False
-    ref = AutoModelForCausalLM.from_pretrained(cfg.base_model, dtype=dtype).to(device)
-    ref.config.use_cache = False
-    for p in ref.parameters():
-        p.requires_grad_(False)
 
     t_ref = time.perf_counter()
-    train_ref = _reference_logps(ref, train_loader, device, "reference pass (train)", cfg.logprob_chunk_size)
-    eval_ref = (
-        _reference_logps(ref, eval_loader, device, "reference pass (eval)", cfg.logprob_chunk_size)
-        if eval_loader
-        else []
-    )
+    if cfg.use_lora and cfg.cache_reference:
+        # Compute reference log-probs directly from the untouched base model before
+        # attaching LoRA (zero extra VRAM for a second model copy on 16 GB T4).
+        train_ref = _reference_logps(
+            policy, train_loader, device, "reference pass (train)", cfg.logprob_chunk_size
+        )
+        eval_ref = (
+            _reference_logps(
+                policy, eval_loader, device, "reference pass (eval)", cfg.logprob_chunk_size
+            )
+            if eval_loader
+            else []
+        )
+    else:
+        ref = AutoModelForCausalLM.from_pretrained(cfg.base_model, dtype=dtype).to(device)
+        ref.config.use_cache = False
+        for p in ref.parameters():
+            p.requires_grad_(False)
+        train_ref = _reference_logps(
+            ref, train_loader, device, "reference pass (train)", cfg.logprob_chunk_size
+        )
+        eval_ref = (
+            _reference_logps(
+                ref, eval_loader, device, "reference pass (eval)", cfg.logprob_chunk_size
+            )
+            if eval_loader
+            else []
+        )
+        if cfg.cache_reference:
+            del ref
+            if device == "mps":
+                torch.mps.empty_cache()
+            elif device == "cuda":
+                torch.cuda.empty_cache()
     log.info("cached reference log-probs in %.1fs", time.perf_counter() - t_ref)
-    if cfg.cache_reference:
-        del ref
-        if device == "mps":
-            torch.mps.empty_cache()
-        elif device == "cuda":
-            torch.cuda.empty_cache()
+
+    if cfg.use_lora:
+        n_lora = apply_lora(
+            policy,
+            r=cfg.lora_r,
+            alpha=cfg.lora_alpha,
+            dropout=cfg.lora_dropout,
+            target_modules=DEFAULT_LORA_TARGETS,
+        )
+        trainable, total = count_parameters(policy)
+        log.info(
+            "DPO LoRA attached to %d layers: %d trainable / %d total params (%.2f%%)",
+            n_lora,
+            trainable,
+            total,
+            100.0 * trainable / max(total, 1),
+        )
+    if cfg.gradient_checkpointing:
+        policy.gradient_checkpointing_enable(gradient_checkpointing_kwargs={"use_reentrant": False})
+        if cfg.use_lora and hasattr(policy, "enable_input_require_grads"):
+            policy.enable_input_require_grads()
 
     optim = torch.optim.AdamW(
         [p for p in policy.parameters() if p.requires_grad],
@@ -284,6 +330,9 @@ def train(
                     policy.train()
                 global_step += 1
                 history.save(hist_path)
+
+    if cfg.use_lora:
+        merge_lora(policy)
 
     ckpt = out_dir / "checkpoint"
     policy.save_pretrained(ckpt, safe_serialization=True)
