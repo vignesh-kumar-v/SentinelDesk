@@ -1,21 +1,21 @@
 {
   "total_raw": 88903,
-  "total_kept": 48798,
+  "total_kept": 48696,
   "total_policies": 13485,
   "by_source": {
-    "abcd": 29466,
+    "abcd": 29364,
     "doc2dial": 19332
   },
   "by_split": {
-    "heldout": 6084,
-    "train": 38052,
-    "val": 4662
+    "heldout": 6074,
+    "train": 37970,
+    "val": 4652
   },
   "by_source_and_split": {
     "abcd": {
-      "heldout": 2950,
-      "train": 23467,
-      "val": 3049
+      "heldout": 2940,
+      "train": 23385,
+      "val": 3039
     },
     "doc2dial": {
       "heldout": 3134,
@@ -24,16 +24,16 @@
     }
   },
   "by_domain": {
-    "abcd:account_access": 2411,
-    "abcd:manage_account": 2183,
-    "abcd:order_issue": 3284,
-    "abcd:product_defect": 3719,
-    "abcd:purchase_dispute": 3325,
-    "abcd:shipping_issue": 3579,
-    "abcd:single_item_query": 2258,
-    "abcd:storewide_query": 2272,
-    "abcd:subscription_inquiry": 2911,
-    "abcd:troubleshoot_site": 3524,
+    "abcd:account_access": 2409,
+    "abcd:manage_account": 2171,
+    "abcd:order_issue": 3270,
+    "abcd:product_defect": 3711,
+    "abcd:purchase_dispute": 3309,
+    "abcd:shipping_issue": 3569,
+    "abcd:single_item_query": 2247,
+    "abcd:storewide_query": 2259,
+    "abcd:subscription_inquiry": 2905,
+    "abcd:troubleshoot_site": 3514,
     "doc2dial:dmv": 5514,
     "doc2dial:ssa": 4663,
     "doc2dial:studentaid": 3812,
@@ -42,52 +42,52 @@
   "by_domain_and_split": {
     "abcd:account_access": {
       "heldout": 234,
-      "train": 1926,
+      "train": 1924,
       "val": 251
     },
     "abcd:manage_account": {
-      "heldout": 233,
-      "train": 1723,
+      "heldout": 232,
+      "train": 1712,
       "val": 227
     },
     "abcd:order_issue": {
-      "heldout": 332,
-      "train": 2608,
-      "val": 344
+      "heldout": 330,
+      "train": 2598,
+      "val": 342
     },
     "abcd:product_defect": {
       "heldout": 367,
-      "train": 3005,
+      "train": 2997,
       "val": 347
     },
     "abcd:purchase_dispute": {
       "heldout": 348,
-      "train": 2625,
-      "val": 352
+      "train": 2613,
+      "val": 348
     },
     "abcd:shipping_issue": {
       "heldout": 327,
-      "train": 2883,
-      "val": 369
+      "train": 2874,
+      "val": 368
     },
     "abcd:single_item_query": {
-      "heldout": 220,
-      "train": 1823,
-      "val": 215
+      "heldout": 217,
+      "train": 1816,
+      "val": 214
     },
     "abcd:storewide_query": {
-      "heldout": 238,
-      "train": 1778,
-      "val": 256
+      "heldout": 234,
+      "train": 1770,
+      "val": 255
     },
     "abcd:subscription_inquiry": {
       "heldout": 299,
-      "train": 2288,
-      "val": 324
+      "train": 2283,
+      "val": 323
     },
     "abcd:troubleshoot_site": {
       "heldout": 352,
-      "train": 2808,
+      "train": 2798,
       "val": 364
     },
     "doc2dial:dmv": {
@@ -115,21 +115,21 @@
     "missing_grounding": 0,
     "short_query": 24006,
     "short_response": 13707,
-    "filler_response": 1366,
+    "filler_response": 1470,
     "excessive_input_length": 0,
     "excessive_response_length": 0,
-    "within_split_duplicate": 797,
+    "within_split_duplicate": 795,
     "cross_split_duplicate": 229
   },
   "length_stats": {
     "customer_query": {
-      "median_words": 11.0,
+      "median_words": 10.0,
       "p95_words": 27.0,
       "median_chars": 55.0,
       "p95_chars": 134.0
     },
     "conversation_history": {
-      "median_words": 66.0,
+      "median_words": 67.0,
       "p95_words": 189.0,
       "median_chars": 350.0,
       "p95_chars": 1017.0

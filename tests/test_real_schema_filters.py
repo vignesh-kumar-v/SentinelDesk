@@ -86,6 +86,18 @@ def test_is_filler_response_keeps_comma_openings_verification_and_mid_sentence_p
     )
 
 
+def test_is_filler_response_drops_live_chat_stalls_but_keeps_substantive_replies():
+    assert is_filler_response("sure!  let me check that. one moment please") is True
+    assert is_filler_response("Please hold on a moment while I look into that for you.") is True
+    assert is_filler_response("One second please, let me pull that up right now.") is True
+    assert (
+        is_filler_response(
+            "Let me check — refunds are processed within 5 business days back to your original payment method."
+        )
+        is False
+    )
+
+
 def test_filter_and_deduplicate_drop_reasons_and_cross_split_dedup():
     policies = {"abcd:refund": _policy()}
     examples = [

@@ -33,6 +33,11 @@ _FILLER_CLAUSE_PATTERNS: tuple[re.Pattern[str], ...] = tuple(
         r"\b(?:thank\s+you|thanks)(?:\s+so\s+much)?(?:\s+for\s+(?:contacting|reaching\s+out(?:\s+to)?|chatting(?:\s+with)?|your\s+patience|waiting))(?:\s+(?:us|support|customer\s+support|customer\s+service|today))*\s*[,!.?]?",
         r"\bhave\s+a\s+(?:great|good|wonderful|nice|lovely)\s+(?:day|evening|weekend|rest\s+of\s+your\s+day)\s*[,!.?]?",
         r"(?:^|[,!.?]\s+)(?:goodbye|bye|take\s+care|cheers|best\s+regards)\s*[,!.?]?(?=$|\s*[,!.?])",
+        # Bounded live-chat stall/hold phrases ("sure! let me check that. one moment please").
+        r"(?:^|[.!?]\s+)(?:sure|ok|okay|certainly|of\s+course|alright|got\s+it|understood)(?:\s+thing)?\s*[,!.?]?",
+        r"\b(?:please\s+)?(?:hold\s+on|hang\s+on|bear\s+with\s+me|give\s+me|just)\s+(?:a\s+|one\s+)?(?:moment|second|sec|minute|min)(?:\s+please)?(?:\s+while\s+i\s+(?:check|look\s+into|pull\s+up|verify)\s+(?:that|this|it)(?:\s+for\s+you)?)?\s*[,!.?]?",
+        r"\b(?:one|just\s+a)\s+(?:moment|second|sec|minute|min)(?:\s+please)?\s*[,!.?]?",
+        r"\b(?:let\s+me|i(?:'ll|\s+will))\s+(?:check|look\s+into|look\s+that\s+up|pull\s+(?:that|it)\s+up)(?:\s+(?:on\s+)?(?:that|this|it))?(?:\s+for\s+you)?(?:\s+(?:right\s+now|right\s+away))?\s*[,!.?—-]?",
     )
 )
 
