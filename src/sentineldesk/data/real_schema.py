@@ -49,6 +49,7 @@ class RealDatasetReport(BaseModel):
     by_split: dict[str, int] = Field(default_factory=dict)
     by_source_and_split: dict[str, dict[str, int]] = Field(default_factory=dict)
     by_domain: dict[str, int] = Field(default_factory=dict)
+    by_domain_and_split: dict[str, dict[str, int]] = Field(default_factory=dict)
     drop_counts: dict[str, int] = Field(default_factory=dict)
     length_stats: dict[str, dict[str, float]] = Field(default_factory=dict)
     leakage_check: dict[str, Any] = Field(default_factory=dict)

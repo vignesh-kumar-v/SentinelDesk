@@ -59,6 +59,33 @@ def test_is_filler_response_distinguishes_pure_filler_from_substantive():
     )
 
 
+def test_is_filler_response_keeps_comma_openings_verification_and_mid_sentence_phrases():
+    assert (
+        is_filler_response(
+            "Thank you for contacting us, your refund will be processed in 5 business days."
+        )
+        is False
+    )
+    assert (
+        is_filler_response(
+            "Hi there, please share your order ID and email address so I can look up your account."
+        )
+        is False
+    )
+    assert (
+        is_filler_response(
+            "No problem, can you confirm your shipping address so I can send a replacement?"
+        )
+        is False
+    )
+    assert (
+        is_filler_response(
+            "You need to take care when entering your name and Social Security number exactly as they appear on your Social Security Card."
+        )
+        is False
+    )
+
+
 def test_filter_and_deduplicate_drop_reasons_and_cross_split_dedup():
     policies = {"abcd:refund": _policy()}
     examples = [

@@ -5,6 +5,7 @@ from __future__ import annotations
 import gzip
 import json
 import random
+import re
 from collections import defaultdict
 from pathlib import Path
 from typing import Any
@@ -29,6 +30,49 @@ _SPLIT_MAP: dict[str, RealSplit] = {
     "dev": "val",
     "test": "heldout",
 }
+
+# Canonical aliases mapping normalized guidelines.json subflow titles to ontology/kb subflows.
+_GUIDELINE_SUBFLOW_ALIASES: dict[str, str] = {
+    "initiate_refund": "refund_initiate",
+    "update_refund": "refund_update",
+    "return_due_to_stain": "return_stain",
+    "return_due_to_color": "return_color",
+    "return_due_to_size": "return_size",
+    "reset_two_factor_auth": "reset_2fa",
+    "invalid_credit_card": "credit_card",
+    "cart_not_updating": "shopping_cart",
+    "search_not_working": "search_results",
+    "website_too_slow": "slow_speed",
+    "shipping_status": "status",
+    "manage_shipping": "manage",
+    "missing_item": "missing",
+    "shipping_cost": "cost",
+}
+
+# Canonical aliases for non-standard subflow labels appearing in abcd_v1.1.json.gz scenarios.
+_CONVO_SUBFLOW_ALIASES: dict[str, str] = {
+    "status_delivery_date": "status_delivery_time",
+    "status_questions": "status_shipping_question",
+}
+
+_FAQ_VARIANT_RE = re.compile(r"_(?:how|other)_\d+$|_\d+$")
+
+
+def _slug(name: str) -> str:
+    return re.sub(r"[^a-z0-9]+", "_", name.strip().lower()).strip("_")
+
+
+def _canonical_convo_subflow(subflow: str, known_subflows: set[str]) -> str:
+    """Map conversation scenario subflow (including numbered FAQ variants) to canonical subflow."""
+    sf = subflow.strip()
+    if sf in known_subflows:
+        return sf
+    if sf in _CONVO_SUBFLOW_ALIASES and _CONVO_SUBFLOW_ALIASES[sf] in known_subflows:
+        return _CONVO_SUBFLOW_ALIASES[sf]
+    base = _FAQ_VARIANT_RE.sub("", sf)
+    if base in known_subflows:
+        return base
+    return sf
 
 
 def download_abcd(raw_dir: Path, *, force: bool = False) -> Path:
@@ -81,16 +125,55 @@ def _extract_guideline_texts(raw: Any) -> list[str]:
     return []
 
 
-def _build_subflow_to_flow(ontology: dict[str, Any], convos: dict[str, list[dict[str, Any]]]) -> dict[str, str]:
-    """Map every ABCD subflow to its parent flow from ontology.json + conversations."""
+def _index_guidelines_by_subflow(guidelines_raw: Any) -> dict[str, list[str]]:
+    """Index guidelines.json text by canonical snake_case subflow key."""
+    indexed: dict[str, list[str]] = defaultdict(list)
+    if not isinstance(guidelines_raw, dict):
+        return {}
+
+    for top_key, top_val in guidelines_raw.items():
+        # Real asappresearch/abcd schema: {Flow Title: {"description": ..., "subflows": {Subflow Title: ...}}}
+        if isinstance(top_val, dict) and isinstance(top_val.get("subflows"), dict):
+            for sf_title, sf_body in top_val["subflows"].items():
+                slug = _slug(sf_title)
+                if slug.endswith("_faq"):
+                    canonical = slug[: -len("_faq")]
+                else:
+                    canonical = _GUIDELINE_SUBFLOW_ALIASES.get(slug, slug)
+                indexed[canonical].extend(_extract_guideline_texts(sf_body))
+        else:
+            # Flat schema fallback: {subflow_key: [...]}
+            slug = _slug(top_key)
+            canonical = _GUIDELINE_SUBFLOW_ALIASES.get(slug, slug)
+            indexed[canonical].extend(_extract_guideline_texts(top_val))
+    return dict(indexed)
+
+
+def _build_subflow_to_flow(
+    ontology: dict[str, Any],
+    convos: dict[str, list[dict[str, Any]]],
+) -> dict[str, str]:
+    """Map every canonical ABCD subflow to its parent flow from ontology.json + conversations."""
     mapping: dict[str, str] = {}
+
+    # Real asappresearch/abcd schema: ontology["intents"]["subflows"] -> {flow: [subflows]}
+    intents = ontology.get("intents")
+    if isinstance(intents, dict) and isinstance(intents.get("subflows"), dict):
+        for flow, subflows in intents["subflows"].items():
+            if isinstance(subflows, list):
+                for sf in subflows:
+                    mapping[str(sf)] = str(flow)
+
+    # Legacy/simple schema fallback: ontology["flows"] -> {flow: [subflows]}
     flows = ontology.get("flows")
     if isinstance(flows, dict):
         for flow, subflows in flows.items():
             if isinstance(subflows, list):
                 for sf in subflows:
-                    mapping[str(sf)] = str(flow)
-    # Also inspect conversations so any subflow not listed under ontology["flows"] is still mapped.
+                    mapping.setdefault(str(sf), str(flow))
+
+    # Fallback scan of conversations for any subflow not present in ontology.json
+    known = set(mapping.keys())
     for split_rows in convos.values():
         if not isinstance(split_rows, list):
             continue
@@ -98,8 +181,10 @@ def _build_subflow_to_flow(ontology: dict[str, Any], convos: dict[str, list[dict
             scen = row.get("scenario") or {}
             flow = scen.get("flow")
             subflow = scen.get("subflow")
-            if flow and subflow and str(subflow) not in mapping:
-                mapping[str(subflow)] = str(flow)
+            if flow and subflow:
+                sf = _canonical_convo_subflow(str(subflow), known)
+                if sf not in mapping and sf in known:
+                    mapping[sf] = str(flow)
     return mapping
 
 
@@ -108,14 +193,9 @@ def _build_abcd_policies(
     kb_raw: dict[str, Any],
     subflow_to_flow: dict[str, str],
 ) -> tuple[list[RealPolicy], dict[str, list[str]], dict[str, list[str]]]:
-    """Construct chunked RealPolicy records per ABCD subflow."""
+    """Construct chunked RealPolicy records per canonical ABCD subflow."""
+    guidelines_by_subflow = _index_guidelines_by_subflow(guidelines_raw)
     all_subflows = sorted(set(subflow_to_flow.keys()) | set(kb_raw.keys()))
-    if isinstance(guidelines_raw, dict):
-        all_subflows = sorted(set(all_subflows) | set(guidelines_raw.keys()))
-
-    global_guidelines: list[str] = []
-    if isinstance(guidelines_raw, list):
-        global_guidelines = _extract_guideline_texts(guidelines_raw)
 
     policies: list[RealPolicy] = []
     subflow_to_pids: dict[str, list[str]] = {}
@@ -125,19 +205,13 @@ def _build_abcd_policies(
         flow = subflow_to_flow.get(subflow, "general")
         parts: list[str] = []
 
-        if isinstance(guidelines_raw, dict) and subflow in guidelines_raw:
-            parts.extend(_extract_guideline_texts(guidelines_raw[subflow]))
+        if subflow in guidelines_by_subflow:
+            parts.extend(guidelines_by_subflow[subflow])
 
         actions = kb_raw.get(subflow)
         if isinstance(actions, list) and actions:
             action_str = " -> ".join(str(a) for a in actions)
             parts.append(f"Required workflow steps for {subflow.replace('_', ' ')}: {action_str}.")
-
-        if not parts and global_guidelines:
-            parts.append(
-                f"Support policy for {flow.replace('_', ' ')} / {subflow.replace('_', ' ')}: "
-                + " ".join(global_guidelines[:3])
-            )
 
         body = " ".join(parts).strip()
         if not body:
@@ -203,6 +277,7 @@ def load_abcd(
     policies, subflow_to_pids, flow_to_pids = _build_abcd_policies(
         guidelines_raw, kb_raw, subflow_to_flow
     )
+    known_subflows = set(subflow_to_pids.keys())
 
     rng = random.Random(seed)
     examples: list[RealSupportExample] = []
@@ -212,20 +287,20 @@ def load_abcd(
         for convo in rows:
             convo_id = convo.get("convo_id")
             scenario = convo.get("scenario") or {}
-            subflow = str(scenario.get("subflow", "")).strip()
-            flow = str(scenario.get("flow") or subflow_to_flow.get(subflow, "general")).strip()
+            raw_subflow = str(scenario.get("subflow", "")).strip()
+            canonical_sf = _canonical_convo_subflow(raw_subflow, known_subflows)
+            flow = str(
+                scenario.get("flow") or subflow_to_flow.get(canonical_sf, "general")
+            ).strip()
 
-            gt_pids = subflow_to_pids.get(subflow, [])
-            if not gt_pids:
-                continue
-
+            gt_pids = subflow_to_pids.get(canonical_sf, [])
             siblings = [pid for pid in flow_to_pids.get(flow, []) if pid not in gt_pids]
             if len(siblings) > max_distractors:
                 distractors = rng.sample(siblings, max_distractors)
             else:
                 distractors = list(siblings)
 
-            raw_turns = convo.get("original") or convo.get("delexicalized") or []
+            raw_turns = convo.get("original") or convo.get("delexed") or []
             merged = _merge_turns(raw_turns)
 
             history: list[dict[str, str]] = []
@@ -250,7 +325,8 @@ def load_abcd(
                             distractor_policy_ids=list(distractors),
                             split=split,
                             metadata={
-                                "subflow": subflow,
+                                "subflow": canonical_sf,
+                                "raw_subflow": raw_subflow,
                                 "turn_index": turn_pair_idx,
                                 "query_words": word_count(text),
                                 "response_words": word_count(agent_text),

@@ -3,26 +3,84 @@ import json
 from pathlib import Path
 
 from sentineldesk.data.abcd import download_abcd, load_abcd
+from sentineldesk.data.filters import filter_and_deduplicate
 
 
 def _write_abcd_fixture(abcd_dir: Path) -> None:
+    """Mirror the real asappresearch/abcd JSON schemas."""
     abcd_dir.mkdir(parents=True, exist_ok=True)
-    ontology = {"flows": {"order_issue": ["refund_request", "wrong_item"]}}
+    ontology = {
+        "intents": {
+            "flows": ["product_defect", "storewide_query"],
+            "subflows": {
+                "product_defect": ["refund_initiate", "return_size"],
+                "storewide_query": ["pricing", "membership"],
+            },
+        }
+    }
     kb = {
-        "refund_request": ["pull-up-account", "verify-identity", "issue-refund"],
-        "wrong_item": ["pull-up-account", "verify-identity", "ship-replacement"],
+        "refund_initiate": ["pull-up-account", "verify-identity", "issue-refund"],
+        "return_size": ["pull-up-account", "validate-purchase", "update-order"],
+        "pricing": ["faq-lookup"],
+        "membership": ["faq-lookup"],
     }
     guidelines = {
-        "refund_request": [
-            "Verify customer email and order ID before issuing a refund within 30 days."
-        ],
-        "wrong_item": ["Verify order ID and ship a replacement item at no extra charge."],
+        "Product Defect": {
+            "description": "refunds and returns",
+            "subflows": {
+                "Initiate Refund": {
+                    "actions": [
+                        {
+                            "type": "interaction",
+                            "button": "Pull up Account",
+                            "text": "Verify customer email and order ID before issuing a refund within 30 days.",
+                            "subtext": ["Always confirm original payment method."],
+                        }
+                    ]
+                },
+                "Return Due to Size": {
+                    "actions": [
+                        {
+                            "type": "interaction",
+                            "button": "Update Order",
+                            "text": "Allow size exchanges within 30 days for unworn items.",
+                            "subtext": [],
+                        }
+                    ]
+                },
+            },
+        },
+        "Storewide Query": {
+            "description": "general storewide questions",
+            "subflows": {
+                "Pricing FAQ": {
+                    "actions": [
+                        {
+                            "type": "faq/policy",
+                            "button": "Select Answer",
+                            "text": "Standard shipping is free on orders over $50.",
+                            "subtext": [],
+                        }
+                    ]
+                },
+                "Membership FAQ": {
+                    "actions": [
+                        {
+                            "type": "faq/policy",
+                            "button": "Select Answer",
+                            "text": "Bronze, Silver, and Gold tiers earn reward points.",
+                            "subtext": [],
+                        }
+                    ]
+                },
+            },
+        },
     }
     convos = {
         "train": [
             {
                 "convo_id": 101,
-                "scenario": {"flow": "order_issue", "subflow": "refund_request"},
+                "scenario": {"flow": "product_defect", "subflow": "refund_initiate"},
                 "original": [
                     ["customer", "Hi, my order arrived broken."],
                     ["customer", "Can I get a refund please?"],
@@ -37,17 +95,39 @@ def _write_abcd_fixture(abcd_dir: Path) -> None:
                         "Thanks! I verified your order 5541 and issued a full refund to your original card.",
                     ],
                 ],
-            }
+            },
+            {
+                "convo_id": 102,
+                "scenario": {"flow": "storewide_query", "subflow": "pricing_1"},
+                "original": [
+                    ["customer", "Do I qualify for free standard shipping on my order?"],
+                    [
+                        "agent",
+                        "Yes, standard shipping is completely free on all orders over fifty dollars.",
+                    ],
+                ],
+            },
+            {
+                "convo_id": 103,
+                "scenario": {"flow": "product_defect", "subflow": "completely_unknown_subflow"},
+                "original": [
+                    ["customer", "I have a strange unmapped policy question about my order."],
+                    [
+                        "agent",
+                        "Let me check on that unmapped policy question for your account right away.",
+                    ],
+                ],
+            },
         ],
         "dev": [
             {
                 "convo_id": 202,
-                "scenario": {"flow": "order_issue", "subflow": "wrong_item"},
+                "scenario": {"flow": "product_defect", "subflow": "return_size"},
                 "original": [
-                    ["customer", "I received the wrong color jacket in my package."],
+                    ["customer", "I received the wrong size jacket in my package."],
                     [
                         "agent",
-                        "Sorry about that! Please share your order ID so I can ship the correct replacement right away.",
+                        "Sorry about that! Please share your order ID so I can exchange the size right away.",
                     ],
                 ],
             }
@@ -61,24 +141,44 @@ def _write_abcd_fixture(abcd_dir: Path) -> None:
     (abcd_dir / "ontology.json").write_text(json.dumps(ontology), encoding="utf-8")
 
 
-def test_load_abcd_merges_consecutive_turns_skips_actions_and_links_distractors(tmp_path: Path):
+def test_load_abcd_uses_real_guidelines_schema_maps_faq_subflows_and_audits_missing(tmp_path: Path):
     abcd_dir = tmp_path / "abcd"
     _write_abcd_fixture(abcd_dir)
     policies, examples = load_abcd(abcd_dir, seed=1337, max_distractors=4)
 
-    policy_ids = {p.id for p in policies}
-    assert {"abcd:refund_request", "abcd:wrong_item"} <= policy_ids
-    assert all(p.category == "order_issue" for p in policies)
+    policy_by_id = {p.id: p for p in policies}
+    assert {"abcd:refund_initiate", "abcd:return_size", "abcd:pricing", "abcd:membership"} == set(
+        policy_by_id.keys()
+    )
+    # Zero orphaned "general" policies
+    assert all(p.domain != "general" for p in policies)
+    # Real guideline text is attached to subflow policies (not just workflow action names)
+    assert "Verify customer email and order ID" in policy_by_id["abcd:refund_initiate"].body
+    assert "size exchanges within 30 days" in policy_by_id["abcd:return_size"].body
+    assert "free on orders over $50" in policy_by_id["abcd:pricing"].body
 
-    # Dialogue 101 has 2 customer->agent pairs (consecutive customer turns merged, action skipped)
+    # Dialogue 101: 2 customer->agent pairs (consecutive customer turns merged, action skipped)
     d101 = [e for e in examples if e.dialogue_id == "abcd:101"]
     assert len(d101) == 2
     assert "arrived broken" in d101[0].customer_query and "refund please" in d101[0].customer_query
     assert d101[0].conversation_history == []
     assert len(d101[1].conversation_history) == 2
-    assert d101[0].ground_truth_policy_ids == ["abcd:refund_request"]
-    assert "abcd:wrong_item" in d101[0].distractor_policy_ids
+    assert d101[0].ground_truth_policy_ids == ["abcd:refund_initiate"]
+    assert "abcd:return_size" in d101[0].distractor_policy_ids
     assert d101[0].split == "train"
+
+    # Numbered FAQ subflow pricing_1 maps to abcd:pricing
+    d102 = [e for e in examples if e.dialogue_id == "abcd:102"]
+    assert len(d102) == 1
+    assert d102[0].ground_truth_policy_ids == ["abcd:pricing"]
+    assert "abcd:membership" in d102[0].distractor_policy_ids
+
+    # Unmapped subflow is emitted with empty ground_truth_policy_ids so filter audits missing_grounding
+    d103 = [e for e in examples if e.dialogue_id == "abcd:103"]
+    assert len(d103) == 1
+    assert d103[0].ground_truth_policy_ids == []
+    _, drops = filter_and_deduplicate(examples, policy_by_id)
+    assert drops["missing_grounding"] == 1
 
     # Official dev -> val
     d202 = [e for e in examples if e.dialogue_id == "abcd:202"]
@@ -89,7 +189,6 @@ def test_load_abcd_merges_consecutive_turns_skips_actions_and_links_distractors(
 def test_download_abcd_redownloads_zero_byte_cache(tmp_path: Path, monkeypatch):
     abcd_dir = tmp_path / "abcd"
     abcd_dir.mkdir(parents=True)
-    # Create a 0-byte corrupted cached file
     (abcd_dir / "kb.json").write_bytes(b"")
 
     downloaded = []

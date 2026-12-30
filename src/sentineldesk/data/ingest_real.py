@@ -50,10 +50,15 @@ def build_report(
     by_domain = dict(sorted(Counter(f"{e.source}:{e.domain}" for e in kept).items()))
 
     nested: dict[str, Counter[str]] = defaultdict(Counter)
+    nested_domain: dict[str, Counter[str]] = defaultdict(Counter)
     for e in kept:
         nested[e.source][e.split] += 1
+        nested_domain[f"{e.source}:{e.domain}"][e.split] += 1
     by_source_and_split = {
         src: dict(sorted(counts.items())) for src, counts in sorted(nested.items())
+    }
+    by_domain_and_split = {
+        dom: dict(sorted(counts.items())) for dom, counts in sorted(nested_domain.items())
     }
 
     hist_texts = [
@@ -74,6 +79,7 @@ def build_report(
         by_split=by_split,
         by_source_and_split=by_source_and_split,
         by_domain=by_domain,
+        by_domain_and_split=by_domain_and_split,
         drop_counts=drops,
         length_stats=length_stats,
         leakage_check=leakage,

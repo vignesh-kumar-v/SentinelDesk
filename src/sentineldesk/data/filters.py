@@ -18,17 +18,21 @@ MAX_POLICY_WORDS = 400
 _WHITESPACE_RE = re.compile(r"\s+")
 _NON_ALNUM_RE = re.compile(r"[^a-z0-9\s]")
 
-# Boilerplate greeting/closing/acknowledgment clauses stripped when testing whether
-# a reply carries any substantive content beyond polite filler.
+# Bounded boilerplate greeting/closing/acknowledgment phrases stripped when testing
+# whether a reply carries any substantive content beyond polite filler. Every pattern
+# is bounded to the boilerplate phrase itself (never greedy `[^.!?]*`) so comma-joined
+# openings or mid-sentence phrases like "take care" / "no problem" never erase real
+# answers or verification requests.
 _FILLER_CLAUSE_PATTERNS: tuple[re.Pattern[str], ...] = tuple(
     re.compile(p, re.IGNORECASE)
     for p in (
-        r"\b(?:hi|hello|hey|good\s+(?:morning|afternoon|evening))\b[^.!?]*[.!?]?",
-        r"\b(?:you(?:'re|\s+are)\s+(?:very\s+)?welcome|no\s+problem|my\s+pleasure|glad\s+i\s+could\s+help|happy\s+to\s+help)\b[^.!?]*[.!?]?",
-        r"\b(?:is\s+there\s+)?anything\s+else\s+(?:i\s+can\s+(?:help|assist)\s+(?:you\s+)?with|you\s+need)\b[^.!?]*[.!?]?",
-        r"\b(?:thank\s+you|thanks)\s+(?:so\s+much\s+)?(?:for\s+(?:contacting|reaching\s+out|chatting|your\s+patience|waiting))[^.!?]*[.!?]?",
-        r"\bhave\s+a\s+(?:great|good|wonderful|nice|lovely)\s+(?:day|evening|weekend|rest\s+of\s+your\s+day)\b[^.!?]*[.!?]?",
-        r"\b(?:goodbye|bye|take\s+care|cheers|best\s+regards)\b[^.!?]*[.!?]?",
+        r"(?:^|[.!?]\s+)(?:hi|hello|hey|good\s+(?:morning|afternoon|evening))(?:\s+there)?(?:\s+[a-z]{1,20})?\s*[,!.?]?",
+        r"\b(?:you(?:'re|\s+are)\s+(?:very\s+|most\s+)?welcome|my\s+pleasure|glad\s+i\s+could\s+help|happy\s+to\s+help)\s*[,!.?]?",
+        r"(?:^|[,!.?]\s+)(?:o\.?k\.?\s+)?no\s+problem(?:\s+at\s+all)?\s*[,!.?]?",
+        r"\b(?:is\s+there\s+)?anything\s+else\s+(?:i\s+can\s+(?:help|assist)\s+(?:you\s+)?with|you\s+need)(?:\s+today)?\s*[.!?]?",
+        r"\b(?:thank\s+you|thanks)(?:\s+so\s+much)?(?:\s+for\s+(?:contacting|reaching\s+out(?:\s+to)?|chatting(?:\s+with)?|your\s+patience|waiting))(?:\s+(?:us|support|customer\s+support|customer\s+service|today))*\s*[,!.?]?",
+        r"\bhave\s+a\s+(?:great|good|wonderful|nice|lovely)\s+(?:day|evening|weekend|rest\s+of\s+your\s+day)\s*[,!.?]?",
+        r"(?:^|[,!.?]\s+)(?:goodbye|bye|take\s+care|cheers|best\s+regards)\s*[,!.?]?(?=$|\s*[,!.?])",
     )
 )
 

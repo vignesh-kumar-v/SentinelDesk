@@ -168,6 +168,8 @@ def test_ingest_real_data_end_to_end_offline(tmp_path: Path):
     assert report.total_kept > 0
     assert report.leakage_check["ok"] is True
     assert set(report.by_source.keys()) == {"abcd", "doc2dial"}
+    assert "abcd:order_issue" in report.by_domain_and_split
+    assert "doc2dial:ssa" in report.by_domain_and_split
     assert (out_dir / "policies.jsonl").exists()
     assert (out_dir / "tickets.jsonl").exists()
     assert report_path.exists()

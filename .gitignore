@@ -28,6 +28,7 @@ artifacts/**/*.pt
 artifacts/**/*.gguf
 models/
 data/raw/
+data/real/
 data/cache/
 
 # vllm build tree
