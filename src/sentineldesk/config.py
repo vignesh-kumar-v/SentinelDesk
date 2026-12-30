@@ -19,6 +19,7 @@ class Paths:
     root = ROOT
     data = ROOT / "data"
     raw = ROOT / "data" / "raw"
+    real = ROOT / "data" / "real"
     processed = ROOT / "data" / "processed"
     prefs = ROOT / "data" / "prefs"
     artifacts = ROOT / "artifacts"
@@ -27,7 +28,7 @@ class Paths:
 
     @classmethod
     def ensure(cls) -> None:
-        for p in (cls.data, cls.raw, cls.processed, cls.prefs, cls.artifacts, cls.reports):
+        for p in (cls.data, cls.raw, cls.real, cls.processed, cls.prefs, cls.artifacts, cls.reports):
             p.mkdir(parents=True, exist_ok=True)
 
 
