@@ -39,9 +39,6 @@ smoke: ## PHASE 0 gate: DPO loop end-to-end on a toy batch
 	$(SD) dpo-smoke
 
 # ----------------------------------------------------------------- phase 1
-tickets: ## PHASE 1a: generate synthetic tickets grounded in the policy KB
-	$(SD) gen-tickets --n 600 --concurrency 10
-
 pairs: ## PHASE 1b/c: candidates + both-order judging -> preference pairs
 	$(SD) build-pairs --batch-size 32 --concurrency 8
 

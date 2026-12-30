@@ -51,53 +51,6 @@ def dpo_smoke(
 
 
 # ------------------------------------------------------------------ phase 1
-@app.command("gen-tickets")
-def gen_tickets(
-    n: int = typer.Option(600, help="how many tickets to generate"),
-    heldout_frac: float = typer.Option(0.25, help="fraction reserved for the Phase 5 benchmark"),
-    concurrency: int = typer.Option(8),
-    out: Path = typer.Option(Path("data/processed/tickets.jsonl")),
-    extend: Path = typer.Option(
-        None, help="grow this existing set by n instead of generating from scratch"
-    ),
-) -> None:
-    """PHASE 1a: generate synthetic tickets grounded in the policy KB, then split."""
-    import hashlib
-
-    from .data.generate import build_generator, coverage_report, split_tickets
-    from .data.schema import Ticket, dump_json, read_jsonl, write_jsonl
-
-    gen = build_generator()
-    existing: list[Ticket] = []
-    frozen: set[str] = set()
-    if extend and extend.exists():
-        existing = list(read_jsonl(extend, Ticket))
-        frozen = {t.id for t in existing}
-        console.print(f"extending {len(existing)} existing tickets by {n}")
-
-    fresh = gen.generate(
-        n,
-        concurrency=concurrency,
-        start_index=len(existing),
-        existing_bodies={
-            hashlib.sha1(t.body.lower().encode()).hexdigest() for t in existing
-        },
-    )
-    # Existing tickets keep their split; only the new ones are assigned. Reshuffling
-    # would move tickets a checkpoint already trained on into that checkpoint's own
-    # held-out benchmark.
-    tickets = split_tickets(existing + fresh, heldout_frac, get_settings().seed,
-                            frozen=frozen)
-    write_jsonl(out, tickets)
-
-    report = coverage_report(tickets)
-    dump_json(Paths.reports / "phase1_tickets.json", report)
-    table = Table(title=f"Phase 1a — {len(tickets)} tickets -> {out}")
-    for k, v in report.items():
-        table.add_row(k, json.dumps(v) if isinstance(v, dict) else str(v))
-    console.print(table)
-
-
 @app.command("build-pairs")
 def build_pairs_cmd(
     tickets_path: Path = typer.Option(Path("data/processed/tickets.jsonl")),
