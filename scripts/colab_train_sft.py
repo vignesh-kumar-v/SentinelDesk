@@ -23,6 +23,7 @@ from __future__ import annotations
 import argparse
 import json
 import math
+import os
 import random
 import time
 from collections import defaultdict
@@ -331,26 +332,36 @@ def lr_at(step: int, total: int, warmup: int, peak: float) -> float:
 
 def main() -> None:
     parser = argparse.ArgumentParser(description="Standalone Colab T4 SFT for SentinelDesk")
-    parser.add_argument("--base-model", default="Qwen/Qwen3-1.7B")
+    parser.add_argument("--base-model", default=os.environ.get("BASE_MODEL", "Qwen/Qwen3-1.7B"))
     parser.add_argument(
-        "--data-dir", default="/content/drive/MyDrive/SentinelDesk/data/real"
+        "--data-dir",
+        default=os.environ.get("DATA_DIR", "/content/drive/MyDrive/SentinelDesk/data/real"),
     )
     parser.add_argument(
-        "--out-dir", default="/content/drive/MyDrive/SentinelDesk/artifacts/sft_qwen3_1.7b"
+        "--out-dir",
+        default=os.environ.get(
+            "OUT_DIR", "/content/drive/MyDrive/SentinelDesk/artifacts/sft_qwen3_1.7b"
+        ),
     )
-    parser.add_argument("--epochs", type=int, default=2)
-    parser.add_argument("--batch-size", type=int, default=1)
-    parser.add_argument("--grad-accum", type=int, default=16)
-    parser.add_argument("--lr", type=float, default=2e-4)
-    parser.add_argument("--max-train-samples", type=int, default=8000)
-    parser.add_argument("--max-val-samples", type=int, default=600)
+    parser.add_argument("--epochs", type=int, default=int(os.environ.get("EPOCHS", "1")))
+    parser.add_argument("--batch-size", type=int, default=int(os.environ.get("BATCH_SIZE", "1")))
+    parser.add_argument("--grad-accum", type=int, default=int(os.environ.get("GRAD_ACCUM", "16")))
+    parser.add_argument("--lr", type=float, default=float(os.environ.get("LR", "2e-4")))
+    parser.add_argument(
+        "--max-train-samples", type=int, default=int(os.environ.get("MAX_TRAIN_SAMPLES", "0"))
+    )
+    parser.add_argument(
+        "--max-val-samples", type=int, default=int(os.environ.get("MAX_VAL_SAMPLES", "600"))
+    )
     parser.add_argument("--max-prompt-tokens", type=int, default=2048)
     parser.add_argument("--max-response-tokens", type=int, default=320)
-    parser.add_argument("--lora-r", type=int, default=16)
-    parser.add_argument("--lora-alpha", type=int, default=32)
-    parser.add_argument("--eval-every", type=int, default=100)
+    parser.add_argument("--lora-r", type=int, default=int(os.environ.get("LORA_R", "16")))
+    parser.add_argument("--lora-alpha", type=int, default=int(os.environ.get("LORA_ALPHA", "32")))
+    parser.add_argument("--eval-every", type=int, default=int(os.environ.get("EVAL_EVERY", "100")))
     parser.add_argument("--seed", type=int, default=1337)
-    args = parser.parse_args()
+    # parse_known_args ignores Jupyter/IPython kernel flags (e.g. `-f kernel.json`)
+    # when invoked via `colab exec -f scripts/colab_train_sft.py`.
+    args, _ = parser.parse_known_args()
 
     torch.manual_seed(args.seed)
     device = "cuda" if torch.cuda.is_available() else "cpu"
