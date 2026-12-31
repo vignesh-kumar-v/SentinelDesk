@@ -42,7 +42,8 @@ def resolve_dtype(device: str, requested: str = "auto") -> torch.dtype:
             "float16": torch.float16,
         }[requested]
     if device == "cuda":
-        if torch.cuda.is_bf16_supported():
+        major, _ = torch.cuda.get_device_capability(0)
+        if major >= 8:
             return torch.bfloat16
         return torch.float16
     if device == "mps":

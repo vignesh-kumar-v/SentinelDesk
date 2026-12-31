@@ -366,8 +366,9 @@ def main() -> None:
     torch.manual_seed(args.seed)
     device = "cuda" if torch.cuda.is_available() else "cpu"
     if device == "cuda":
-        dtype = torch.bfloat16 if torch.cuda.is_bf16_supported() else torch.float16
-        print(f"GPU: {torch.cuda.get_device_name(0)} | dtype={dtype}")
+        major, _ = torch.cuda.get_device_capability(0)
+        dtype = torch.bfloat16 if major >= 8 else torch.float16
+        print(f"GPU: {torch.cuda.get_device_name(0)} (sm_{major}x) | dtype={dtype}")
     else:
         dtype = torch.float32
         print("WARNING: Running on CPU (dtype=float32)")
