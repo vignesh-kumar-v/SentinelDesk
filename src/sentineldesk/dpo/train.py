@@ -246,7 +246,14 @@ def train(
             100.0 * trainable / max(total, 1),
         )
     if cfg.gradient_checkpointing:
-        policy.gradient_checkpointing_enable(gradient_checkpointing_kwargs={"use_reentrant": False})
+        if hasattr(policy, "activation_checkpointing_enable"):
+            policy.activation_checkpointing_enable(
+                activation_checkpointing_kwargs={"use_reentrant": False}
+            )
+        else:
+            policy.gradient_checkpointing_enable(
+                gradient_checkpointing_kwargs={"use_reentrant": False}
+            )
         if cfg.use_lora and hasattr(policy, "enable_input_require_grads"):
             policy.enable_input_require_grads()
 

@@ -414,10 +414,17 @@ def main() -> None:
     train_loader = DataLoader(train_ds, batch_size=args.batch_size, shuffle=True, collate_fn=collate)
     val_loader = DataLoader(val_ds, batch_size=args.batch_size, shuffle=False, collate_fn=collate)
 
-    model = AutoModelForCausalLM.from_pretrained(args.base_model, torch_dtype=dtype).to(device)
+    model = AutoModelForCausalLM.from_pretrained(args.base_model, dtype=dtype).to(device)
     model.config.use_cache = False
     n_lora = apply_lora(model, r=args.lora_r, alpha=args.lora_alpha, dropout=0.05)
-    model.gradient_checkpointing_enable(gradient_checkpointing_kwargs={"use_reentrant": False})
+    if hasattr(model, "activation_checkpointing_enable"):
+        model.activation_checkpointing_enable(
+            activation_checkpointing_kwargs={"use_reentrant": False}
+        )
+    else:
+        model.gradient_checkpointing_enable(
+            gradient_checkpointing_kwargs={"use_reentrant": False}
+        )
     if hasattr(model, "enable_input_require_grads"):
         model.enable_input_require_grads()
 

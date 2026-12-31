@@ -346,7 +346,14 @@ def train_sft(cfg: SFTConfig) -> dict:
             100.0 * trainable / max(total, 1),
         )
     if cfg.gradient_checkpointing:
-        model.gradient_checkpointing_enable(gradient_checkpointing_kwargs={"use_reentrant": False})
+        if hasattr(model, "activation_checkpointing_enable"):
+            model.activation_checkpointing_enable(
+                activation_checkpointing_kwargs={"use_reentrant": False}
+            )
+        else:
+            model.gradient_checkpointing_enable(
+                gradient_checkpointing_kwargs={"use_reentrant": False}
+            )
         if cfg.use_lora and hasattr(model, "enable_input_require_grads"):
             model.enable_input_require_grads()
 
