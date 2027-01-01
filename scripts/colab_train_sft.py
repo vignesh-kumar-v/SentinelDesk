@@ -33,7 +33,7 @@ from pathlib import Path
 import torch
 import torch.nn as nn
 import torch.nn.functional as F
-from torch.utils.data import DataLoader, Dataset
+from torch.utils.data import DataLoader, Dataset, Subset
 from tqdm import tqdm
 from transformers import AutoModelForCausalLM, AutoTokenizer
 
@@ -121,6 +121,36 @@ def merge_lora(model: nn.Module) -> int:
         setattr(parent, leaf, module.to_merged_linear())
         merged += 1
     return merged
+
+
+def lora_state_dict(model: nn.Module) -> dict[str, torch.Tensor]:
+    """Extract only trainable LoRA parameters on CPU (~70 MB vs ~3.4 GB full model)."""
+    return {
+        name: p.detach().cpu().clone()
+        for name, p in model.named_parameters()
+        if p.requires_grad
+    }
+
+
+def load_lora_state_dict(model: nn.Module, state: dict[str, torch.Tensor]) -> int:
+    """Load saved LoRA tensors back into a LoRA-wrapped model."""
+    params = dict(model.named_parameters())
+    loaded = 0
+    with torch.no_grad():
+        for name, tensor in state.items():
+            if name not in params:
+                raise KeyError(f"Checkpoint LoRA parameter {name!r} not found in model")
+            params[name].copy_(tensor.to(device=params[name].device, dtype=params[name].dtype))
+            loaded += 1
+    return loaded
+
+
+def save_atomic_torch(path: Path, payload: dict) -> None:
+    """Write a torch checkpoint atomically so a disconnect mid-save never corrupts it."""
+    path.parent.mkdir(parents=True, exist_ok=True)
+    tmp = path.with_suffix(path.suffix + ".tmp")
+    torch.save(payload, tmp)
+    tmp.replace(path)
 
 
 # ------------------------------------------------------------------ Data & Prompts
@@ -358,6 +388,13 @@ def main() -> None:
     parser.add_argument("--lora-r", type=int, default=int(os.environ.get("LORA_R", "16")))
     parser.add_argument("--lora-alpha", type=int, default=int(os.environ.get("LORA_ALPHA", "32")))
     parser.add_argument("--eval-every", type=int, default=int(os.environ.get("EVAL_EVERY", "100")))
+    parser.add_argument("--save-every", type=int, default=int(os.environ.get("SAVE_EVERY", "50")))
+    parser.add_argument(
+        "--resume",
+        action=argparse.BooleanOptionalAction,
+        default=os.environ.get("RESUME", "1") != "0",
+        help="automatically resume from out_dir/resume_state.pt if present",
+    )
     parser.add_argument("--seed", type=int, default=1337)
     # parse_known_args ignores Jupyter/IPython kernel flags (e.g. `-f kernel.json`)
     # when invoked via `colab exec -f scripts/colab_train_sft.py`.
@@ -411,7 +448,6 @@ def main() -> None:
         seed=args.seed + 10_000,
     )
     collate = lambda b: collate_left_pad(b, tok.pad_token_id)  # noqa: E731
-    train_loader = DataLoader(train_ds, batch_size=args.batch_size, shuffle=True, collate_fn=collate)
     val_loader = DataLoader(val_ds, batch_size=args.batch_size, shuffle=False, collate_fn=collate)
 
     model = AutoModelForCausalLM.from_pretrained(args.base_model, dtype=dtype).to(device)
@@ -431,35 +467,86 @@ def main() -> None:
     trainable = [p for p in model.parameters() if p.requires_grad]
     n_train = sum(p.numel() for p in trainable)
     n_total = sum(p.numel() for p in model.parameters())
-    print(f"LoRA attached to {n_lora} layers: {n_train:,} / {n_total:,} params ({100*n_train/n_total:.2f}%)")
+    print(
+        f"LoRA attached to {n_lora} layers: {n_train:,} / {n_total:,} params ({100*n_train/n_total:.2f}%)"
+    )
 
     optim = torch.optim.AdamW(trainable, lr=args.lr, weight_decay=0.01, betas=(0.9, 0.95))
-    steps_per_epoch = math.ceil(len(train_loader) / args.grad_accum)
+    batches_per_epoch = math.ceil(len(train_ds) / args.batch_size)
+    steps_per_epoch = math.ceil(batches_per_epoch / args.grad_accum)
     total_steps = steps_per_epoch * args.epochs
     warmup = max(1, int(total_steps * 0.05))
-    print(f"Total optimiser steps: {total_steps} (warmup {warmup})")
+    print(f"Total optimiser steps: {total_steps} (warmup {warmup}, save every {args.save_every} steps)")
 
     history: dict[str, list[dict]] = {"steps": [], "evals": []}
     hist_path = out_dir / "history.json"
+    resume_path = out_dir / "resume_state.pt"
+    best_lora_path = out_dir / "best_lora.pt"
+
+    start_epoch = 0
+    start_sample_idx = 0
+    global_step = 0
+    best_eval_loss = float("inf")
+    prior_elapsed_s = 0.0
+
+    if args.resume and resume_path.exists():
+        state = torch.load(resume_path, map_location="cpu", weights_only=False)
+        n_loaded = load_lora_state_dict(model, state["lora_state"])
+        optim.load_state_dict(state["optimizer_state"])
+        start_epoch = int(state["epoch"])
+        start_sample_idx = int(state["sample_idx"])
+        global_step = int(state["global_step"])
+        best_eval_loss = float(state.get("best_eval_loss", float("inf")))
+        history = state.get("history") or history
+        prior_elapsed_s = float(state.get("elapsed_s", 0.0))
+        print(
+            f"Resumed from {resume_path}: loaded {n_loaded} LoRA tensors | "
+            f"epoch={start_epoch} sample={start_sample_idx}/{len(train_ds)} "
+            f"step={global_step}/{total_steps} best_eval_loss={best_eval_loss:.4f}"
+        )
+
     t0 = time.perf_counter()
 
-    ev0 = evaluate(model, val_loader, device, chunk_size=64)
-    ev0["step"] = 0
-    history["evals"].append(ev0)
-    print(f"[step 0] eval loss={ev0['loss']:.4f} ppl={ev0['ppl']:.2f}")
+    if global_step == 0 and not history["evals"]:
+        ev0 = evaluate(model, val_loader, device, chunk_size=64)
+        ev0["step"] = 0
+        history["evals"].append(ev0)
+        best_eval_loss = ev0["loss"]
+        print(f"[step 0] eval loss={ev0['loss']:.4f} ppl={ev0['ppl']:.2f}")
 
-    global_step = 0
-    for epoch in range(args.epochs):
+    for epoch in range(start_epoch, args.epochs):
+        # Deterministic per-epoch permutation so mid-epoch resume skips already-seen samples exactly.
+        epoch_perm = random.Random(args.seed + epoch).sample(range(len(train_ds)), len(train_ds))
+        offset = start_sample_idx if epoch == start_epoch else 0
+        remaining_indices = epoch_perm[offset:]
+        if not remaining_indices:
+            continue
+
+        epoch_loader = DataLoader(
+            Subset(train_ds, remaining_indices),
+            batch_size=args.batch_size,
+            shuffle=False,
+            collate_fn=collate,
+        )
+
         model.train()
         optim.zero_grad(set_to_none=True)
         accum_losses: list[float] = []
-        bar = tqdm(train_loader, desc=f"epoch {epoch + 1}/{args.epochs}")
+        samples_seen = offset
+        bar = tqdm(
+            epoch_loader,
+            desc=f"epoch {epoch + 1}/{args.epochs}",
+            initial=offset // args.batch_size,
+            total=batches_per_epoch,
+        )
         for i, batch in enumerate(bar):
             loss = batch_loss(model, batch, device, chunk_size=64)
             (loss / args.grad_accum).backward()
             accum_losses.append(float(loss.item()))
+            samples_seen += int(batch["input_ids"].shape[0])
 
-            if (i + 1) % args.grad_accum == 0 or i == len(train_loader) - 1:
+            is_last = i == len(epoch_loader) - 1
+            if (i + 1) % args.grad_accum == 0 or is_last:
                 cur_lr = lr_at(global_step, total_steps, warmup, args.lr)
                 for g in optim.param_groups:
                     g["lr"] = cur_lr
@@ -470,25 +557,61 @@ def main() -> None:
                 mean_loss = sum(accum_losses) / len(accum_losses)
                 accum_losses.clear()
                 global_step += 1
+                elapsed_total = prior_elapsed_s + (time.perf_counter() - t0)
                 row = {
                     "step": global_step,
-                    "epoch": epoch + (i + 1) / len(train_loader),
+                    "epoch": epoch + samples_seen / len(train_ds),
                     "loss": mean_loss,
                     "ppl": math.exp(min(mean_loss, 20.0)),
                     "lr": cur_lr,
                     "grad_norm": gnorm,
-                    "elapsed_s": round(time.perf_counter() - t0, 1),
+                    "elapsed_s": round(elapsed_total, 1),
                 }
                 history["steps"].append(row)
                 bar.set_postfix(loss=f"{mean_loss:.4f}", ppl=f"{row['ppl']:.2f}")
 
+                did_eval = False
                 if global_step % args.eval_every == 0 or global_step == total_steps:
                     ev = evaluate(model, val_loader, device, chunk_size=64)
                     ev["step"] = global_step
                     history["evals"].append(ev)
                     print(f"[step {global_step}] eval loss={ev['loss']:.4f} ppl={ev['ppl']:.2f}")
+                    if ev["loss"] < best_eval_loss:
+                        best_eval_loss = ev["loss"]
+                        save_atomic_torch(
+                            best_lora_path,
+                            {
+                                "step": global_step,
+                                "eval_loss": best_eval_loss,
+                                "lora_state": lora_state_dict(model),
+                            },
+                        )
+                        print(f"  -> saved new best LoRA checkpoint (eval_loss={best_eval_loss:.4f})")
                     model.train()
+                    did_eval = True
+
                 hist_path.write_text(json.dumps(history, indent=2), encoding="utf-8")
+
+                if did_eval or global_step % args.save_every == 0 or is_last:
+                    next_epoch = epoch + 1 if is_last else epoch
+                    next_sample = 0 if is_last else samples_seen
+                    save_atomic_torch(
+                        resume_path,
+                        {
+                            "epoch": next_epoch,
+                            "sample_idx": next_sample,
+                            "global_step": global_step,
+                            "best_eval_loss": best_eval_loss,
+                            "elapsed_s": round(elapsed_total, 1),
+                            "lora_state": lora_state_dict(model),
+                            "optimizer_state": optim.state_dict(),
+                            "history": history,
+                        },
+                    )
+                    print(
+                        f"  -> saved resume checkpoint at step {global_step} "
+                        f"(epoch {next_epoch}, sample {next_sample}/{len(train_ds)})"
+                    )
 
     merge_lora(model)
     ckpt = out_dir / "checkpoint"
@@ -497,13 +620,15 @@ def main() -> None:
 
     summary = {
         "checkpoint": str(ckpt),
+        "best_lora_checkpoint": str(best_lora_path) if best_lora_path.exists() else None,
+        "best_eval_loss": best_eval_loss,
         "args": vars(args),
         "device": device,
         "dtype": str(dtype),
         "optimiser_steps": global_step,
-        "wall_clock_s": round(time.perf_counter() - t0, 1),
-        "first_eval": history["evals"][0],
-        "last_eval": history["evals"][-1],
+        "wall_clock_s": round(prior_elapsed_s + (time.perf_counter() - t0), 1),
+        "first_eval": history["evals"][0] if history["evals"] else {},
+        "last_eval": history["evals"][-1] if history["evals"] else {},
         "last_step": history["steps"][-1] if history["steps"] else {},
     }
     (out_dir / "summary.json").write_text(json.dumps(summary, indent=2), encoding="utf-8")
