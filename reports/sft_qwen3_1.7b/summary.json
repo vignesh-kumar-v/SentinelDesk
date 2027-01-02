@@ -1,0 +1,47 @@
+{
+  "checkpoint": "/content/drive/MyDrive/SentinelDesk/artifacts/sft_qwen3_1.7b/checkpoint",
+  "best_lora_checkpoint": "/content/drive/MyDrive/SentinelDesk/artifacts/sft_qwen3_1.7b/best_lora.pt",
+  "best_eval_loss": 1.4635522816951076,
+  "args": {
+    "base_model": "Qwen/Qwen3-1.7B",
+    "data_dir": "/content/drive/MyDrive/SentinelDesk/data/real",
+    "out_dir": "/content/drive/MyDrive/SentinelDesk/artifacts/sft_qwen3_1.7b",
+    "epochs": 1,
+    "batch_size": 1,
+    "grad_accum": 16,
+    "lr": 0.0002,
+    "max_train_samples": 0,
+    "max_val_samples": 600,
+    "max_prompt_tokens": 2048,
+    "max_response_tokens": 320,
+    "lora_r": 16,
+    "lora_alpha": 32,
+    "eval_every": 100,
+    "save_every": 50,
+    "resume": true,
+    "seed": 1337
+  },
+  "device": "cuda",
+  "dtype": "torch.float16",
+  "optimiser_steps": 2335,
+  "wall_clock_s": 39611.0,
+  "first_eval": {
+    "loss": 8.278708352247873,
+    "ppl": 3939.1031609128245,
+    "step": 0
+  },
+  "last_eval": {
+    "loss": 1.4635522816951076,
+    "ppl": 4.3212827095724915,
+    "step": 2335
+  },
+  "last_step": {
+    "step": 2335,
+    "epoch": 1.0,
+    "loss": 1.637360766530037,
+    "ppl": 5.141581754833902,
+    "lr": 1.0022015560773312e-10,
+    "grad_norm": 3.687897205352783,
+    "elapsed_s": 39406.8
+  }
+}

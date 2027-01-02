@@ -1,0 +1,536 @@
+{
+  "judge_model": "deepseek-v4-pro:cloud",
+  "rubric_version": "v1",
+  "rubric_fingerprint": "f14d5cd4800b",
+  "cand_arm": "sft",
+  "base_arm": "base",
+  "overall": {
+    "n": 200,
+    "wins": 105,
+    "losses": 53,
+    "ties": 42,
+    "decisive": 158,
+    "win_rate_ties_half": 0.63,
+    "ci95_ties_half": [
+      0.5612,
+      0.6939
+    ],
+    "win_rate_ties_dropped": 0.6646,
+    "ci95_ties_dropped": [
+      0.5878,
+      0.7335
+    ],
+    "exact_binomial_p": 4.3e-05,
+    "significant_at_05_ties_half": true,
+    "significant_at_05_ties_dropped": true
+  },
+  "order_inconsistency_rate": 0.175,
+  "order_inconsistent_count": 35,
+  "mean_scores": {
+    "sft": {
+      "correctness": 1.9225,
+      "completeness": 0.8475,
+      "conciseness": 1.8825,
+      "tone": 1.675,
+      "total": 6.3275
+    },
+    "base": {
+      "correctness": 1.3925,
+      "completeness": 1.1175,
+      "conciseness": 1.545,
+      "tone": 1.585,
+      "total": 5.64
+    }
+  },
+  "paired_dimension_tests": {
+    "correctness": {
+      "mean_diff": 0.53,
+      "ci95": [
+        0.3375,
+        0.7175
+      ],
+      "p_value": 0.0,
+      "significant_at_05": true,
+      "n_used": 160,
+      "n_zero": 40
+    },
+    "completeness": {
+      "mean_diff": -0.27,
+      "ci95": [
+        -0.39,
+        -0.145
+      ],
+      "p_value": 3e-05,
+      "significant_at_05": true,
+      "n_used": 143,
+      "n_zero": 57
+    },
+    "conciseness": {
+      "mean_diff": 0.3375,
+      "ci95": [
+        0.245,
+        0.4275
+      ],
+      "p_value": 0.0,
+      "significant_at_05": true,
+      "n_used": 114,
+      "n_zero": 86
+    },
+    "tone": {
+      "mean_diff": 0.09,
+      "ci95": [
+        -0.02,
+        0.2025
+      ],
+      "p_value": 0.10096,
+      "significant_at_05": false,
+      "n_used": 110,
+      "n_zero": 90
+    },
+    "total": {
+      "mean_diff": 0.6875,
+      "ci95": [
+        0.2775,
+        1.1025
+      ],
+      "p_value": 0.00106,
+      "significant_at_05": true,
+      "n_used": 182,
+      "n_zero": 18
+    }
+  },
+  "correctness_power_analysis": {
+    "n": 200,
+    "mean_difference": 0.53,
+    "sd_difference": 1.4023,
+    "effect_size_dz": 0.378,
+    "target_power": 0.8,
+    "alpha": 0.05,
+    "n_for_target_power": 55,
+    "shortfall_factor": 0.28,
+    "minimum_detectable_effect": 0.2778,
+    "power_at_current_n": 0.9996,
+    "effect_of_interest": 0.25,
+    "n_for_effect_of_interest": 247,
+    "power_for_effect_of_interest": 0.7127,
+    "post_hoc_caveat": "power_at_current_n and n_for_target_power are computed at the observed effect, which makes them post-hoc power: a monotone transform of the p-value carrying all the noise in the effect estimate. Plan with n_for_effect_of_interest and read the design off minimum_detectable_effect."
+  },
+  "length_diagnostics": {
+    "mean_chars_sft": 81.2,
+    "mean_chars_base": 276.9,
+    "length_ratio_cand_over_base": 0.2932,
+    "win_vs_length_delta_r": -0.0469
+  },
+  "by_source": {
+    "abcd": {
+      "n": 100,
+      "wins": 69,
+      "losses": 14,
+      "ties": 17,
+      "decisive": 83,
+      "win_rate_ties_half": 0.775,
+      "ci95_ties_half": [
+        0.6839,
+        0.8458
+      ],
+      "win_rate_ties_dropped": 0.8313,
+      "ci95_ties_dropped": [
+        0.7366,
+        0.8968
+      ],
+      "exact_binomial_p": 0.0,
+      "significant_at_05_ties_half": true,
+      "significant_at_05_ties_dropped": true
+    },
+    "doc2dial": {
+      "n": 100,
+      "wins": 36,
+      "losses": 39,
+      "ties": 25,
+      "decisive": 75,
+      "win_rate_ties_half": 0.485,
+      "ci95_ties_half": [
+        0.3894,
+        0.5817
+      ],
+      "win_rate_ties_dropped": 0.48,
+      "ci95_ties_dropped": [
+        0.3707,
+        0.5913
+      ],
+      "exact_binomial_p": 0.817554,
+      "significant_at_05_ties_half": false,
+      "significant_at_05_ties_dropped": false
+    }
+  },
+  "by_domain": {
+    "abcd:account_access": {
+      "n": 10,
+      "wins": 8,
+      "losses": 1,
+      "ties": 1,
+      "decisive": 9,
+      "win_rate_ties_half": 0.85,
+      "ci95_ties_half": [
+        0.5411,
+        0.9646
+      ],
+      "win_rate_ties_dropped": 0.8889,
+      "ci95_ties_dropped": [
+        0.565,
+        0.9801
+      ],
+      "exact_binomial_p": 0.039062,
+      "significant_at_05_ties_half": true,
+      "significant_at_05_ties_dropped": true
+    },
+    "abcd:manage_account": {
+      "n": 10,
+      "wins": 5,
+      "losses": 1,
+      "ties": 4,
+      "decisive": 6,
+      "win_rate_ties_half": 0.7,
+      "ci95_ties_half": [
+        0.3968,
+        0.8922
+      ],
+      "win_rate_ties_dropped": 0.8333,
+      "ci95_ties_dropped": [
+        0.4365,
+        0.9699
+      ],
+      "exact_binomial_p": 0.21875,
+      "significant_at_05_ties_half": false,
+      "significant_at_05_ties_dropped": false
+    },
+    "abcd:order_issue": {
+      "n": 9,
+      "wins": 9,
+      "losses": 0,
+      "ties": 0,
+      "decisive": 9,
+      "win_rate_ties_half": 1.0,
+      "ci95_ties_half": [
+        0.7008,
+        1.0
+      ],
+      "win_rate_ties_dropped": 1.0,
+      "ci95_ties_dropped": [
+        0.7008,
+        1.0
+      ],
+      "exact_binomial_p": 0.003906,
+      "significant_at_05_ties_half": true,
+      "significant_at_05_ties_dropped": true
+    },
+    "abcd:product_defect": {
+      "n": 11,
+      "wins": 7,
+      "losses": 2,
+      "ties": 2,
+      "decisive": 9,
+      "win_rate_ties_half": 0.7273,
+      "ci95_ties_half": [
+        0.4343,
+        0.9025
+      ],
+      "win_rate_ties_dropped": 0.7778,
+      "ci95_ties_dropped": [
+        0.4526,
+        0.9368
+      ],
+      "exact_binomial_p": 0.179688,
+      "significant_at_05_ties_half": false,
+      "significant_at_05_ties_dropped": false
+    },
+    "abcd:purchase_dispute": {
+      "n": 11,
+      "wins": 7,
+      "losses": 2,
+      "ties": 2,
+      "decisive": 9,
+      "win_rate_ties_half": 0.7273,
+      "ci95_ties_half": [
+        0.4343,
+        0.9025
+      ],
+      "win_rate_ties_dropped": 0.7778,
+      "ci95_ties_dropped": [
+        0.4526,
+        0.9368
+      ],
+      "exact_binomial_p": 0.179688,
+      "significant_at_05_ties_half": false,
+      "significant_at_05_ties_dropped": false
+    },
+    "abcd:shipping_issue": {
+      "n": 13,
+      "wins": 10,
+      "losses": 0,
+      "ties": 3,
+      "decisive": 10,
+      "win_rate_ties_half": 0.8846,
+      "ci95_ties_half": [
+        0.6209,
+        0.9729
+      ],
+      "win_rate_ties_dropped": 1.0,
+      "ci95_ties_dropped": [
+        0.7225,
+        1.0
+      ],
+      "exact_binomial_p": 0.001953,
+      "significant_at_05_ties_half": true,
+      "significant_at_05_ties_dropped": true
+    },
+    "abcd:single_item_query": {
+      "n": 8,
+      "wins": 8,
+      "losses": 0,
+      "ties": 0,
+      "decisive": 8,
+      "win_rate_ties_half": 1.0,
+      "ci95_ties_half": [
+        0.6756,
+        1.0
+      ],
+      "win_rate_ties_dropped": 1.0,
+      "ci95_ties_dropped": [
+        0.6756,
+        1.0
+      ],
+      "exact_binomial_p": 0.007812,
+      "significant_at_05_ties_half": true,
+      "significant_at_05_ties_dropped": true
+    },
+    "abcd:storewide_query": {
+      "n": 10,
+      "wins": 6,
+      "losses": 3,
+      "ties": 1,
+      "decisive": 9,
+      "win_rate_ties_half": 0.65,
+      "ci95_ties_half": [
+        0.3537,
+        0.8631
+      ],
+      "win_rate_ties_dropped": 0.6667,
+      "ci95_ties_dropped": [
+        0.3542,
+        0.8794
+      ],
+      "exact_binomial_p": 0.507812,
+      "significant_at_05_ties_half": false,
+      "significant_at_05_ties_dropped": false
+    },
+    "abcd:subscription_inquiry": {
+      "n": 10,
+      "wins": 5,
+      "losses": 3,
+      "ties": 2,
+      "decisive": 8,
+      "win_rate_ties_half": 0.6,
+      "ci95_ties_half": [
+        0.3127,
+        0.8318
+      ],
+      "win_rate_ties_dropped": 0.625,
+      "ci95_ties_dropped": [
+        0.3057,
+        0.8632
+      ],
+      "exact_binomial_p": 0.726562,
+      "significant_at_05_ties_half": false,
+      "significant_at_05_ties_dropped": false
+    },
+    "abcd:troubleshoot_site": {
+      "n": 8,
+      "wins": 4,
+      "losses": 2,
+      "ties": 2,
+      "decisive": 6,
+      "win_rate_ties_half": 0.625,
+      "ci95_ties_half": [
+        0.3057,
+        0.8632
+      ],
+      "win_rate_ties_dropped": 0.6667,
+      "ci95_ties_dropped": [
+        0.3,
+        0.9032
+      ],
+      "exact_binomial_p": 0.6875,
+      "significant_at_05_ties_half": false,
+      "significant_at_05_ties_dropped": false
+    },
+    "doc2dial:dmv": {
+      "n": 21,
+      "wins": 8,
+      "losses": 3,
+      "ties": 10,
+      "decisive": 11,
+      "win_rate_ties_half": 0.619,
+      "ci95_ties_half": [
+        0.4088,
+        0.7925
+      ],
+      "win_rate_ties_dropped": 0.7273,
+      "ci95_ties_dropped": [
+        0.4343,
+        0.9025
+      ],
+      "exact_binomial_p": 0.226562,
+      "significant_at_05_ties_half": false,
+      "significant_at_05_ties_dropped": false
+    },
+    "doc2dial:ssa": {
+      "n": 27,
+      "wins": 10,
+      "losses": 13,
+      "ties": 4,
+      "decisive": 23,
+      "win_rate_ties_half": 0.4444,
+      "ci95_ties_half": [
+        0.2759,
+        0.6269
+      ],
+      "win_rate_ties_dropped": 0.4348,
+      "ci95_ties_dropped": [
+        0.2563,
+        0.6319
+      ],
+      "exact_binomial_p": 0.677639,
+      "significant_at_05_ties_half": false,
+      "significant_at_05_ties_dropped": false
+    },
+    "doc2dial:studentaid": {
+      "n": 21,
+      "wins": 6,
+      "losses": 9,
+      "ties": 6,
+      "decisive": 15,
+      "win_rate_ties_half": 0.4286,
+      "ci95_ties_half": [
+        0.2447,
+        0.6345
+      ],
+      "win_rate_ties_dropped": 0.4,
+      "ci95_ties_dropped": [
+        0.1982,
+        0.6425
+      ],
+      "exact_binomial_p": 0.607239,
+      "significant_at_05_ties_half": false,
+      "significant_at_05_ties_dropped": false
+    },
+    "doc2dial:va": {
+      "n": 31,
+      "wins": 12,
+      "losses": 14,
+      "ties": 5,
+      "decisive": 26,
+      "win_rate_ties_half": 0.4677,
+      "ci95_ties_half": [
+        0.3056,
+        0.637
+      ],
+      "win_rate_ties_dropped": 0.4615,
+      "ci95_ties_dropped": [
+        0.2876,
+        0.6454
+      ],
+      "exact_binomial_p": 0.845019,
+      "significant_at_05_ties_half": false,
+      "significant_at_05_ties_dropped": false
+    }
+  },
+  "failure_diagnostics": {
+    "sft_correctness_0_count": 23,
+    "base_correctness_0_count": 58,
+    "sft_correctness_le1_count": 72,
+    "base_correctness_le1_count": 93,
+    "sft_loss_ids": [
+      "abcd:3398:t6",
+      "abcd:5972:t4",
+      "abcd:1534:t1",
+      "abcd:9025:t3",
+      "abcd:5879:t4",
+      "abcd:1916:t11",
+      "abcd:10543:t4",
+      "abcd:2212:t4",
+      "abcd:5166:t2",
+      "abcd:10052:t2",
+      "abcd:3234:t6",
+      "abcd:10298:t1",
+      "abcd:10228:t3",
+      "abcd:4329:t6",
+      "doc2dial:e1cff254ec4bd98c3017c30f79f265fd:t2",
+      "doc2dial:c783193dc091b36496eb625cc36bd2c0:t3",
+      "doc2dial:08dc1fbff95a6a1c1d7bf1be0aa2f0e7:t3",
+      "doc2dial:0ede5b9f460e0a2cef392da24d2d3a59:t1",
+      "doc2dial:98ba103bcbb78192da902a589ea9b193:t2",
+      "doc2dial:335acb77840d530efe7569632c702eaa:t3",
+      "doc2dial:31990bb3bf14e2b7ffeaf874b8e76a30:t4",
+      "doc2dial:a99fe32dad1b2f5f618d3dceaa3b40e8:t1",
+      "doc2dial:95eb1569c01691ed454fe5a51d485884:t1",
+      "doc2dial:841263d6b467d282bfb9354a886a85a8:t3",
+      "doc2dial:fca0198763c9d476be0592b7c6712b33:t1",
+      "doc2dial:7b770908dd0467b13e35f043a00962f1:t3",
+      "doc2dial:7cb48d85a325daee92d8e7ee4f6c525a:t1",
+      "doc2dial:83e8f23a0342b19f5c4462a28f4843b7:t3",
+      "doc2dial:80c04f1ba170142df0bd79fafb5f19b3:t4",
+      "doc2dial:db88fe03ff45c5e99873c0e385b5b66e:t2",
+      "doc2dial:6c00f80fa975923b3af5df055f965f2b:t5",
+      "doc2dial:0d83e9cc10a3cc32677d964905990f87:t1",
+      "doc2dial:962dd54c13d53fc618be90fbdb57549f:t2",
+      "doc2dial:1744411664461856bea00943f752aa4b:t1",
+      "doc2dial:6cdd525e6db0a6eaf43a302057980af0:t1",
+      "doc2dial:e8e7ac1b799ac6a132bd803307d4b707:t6",
+      "doc2dial:cb7b4dd9f52ce66b315e7709dbbfd2ff:t1",
+      "doc2dial:e52728bb0ba6b83ce3f7097e8ecce022:t3",
+      "doc2dial:3231fc98c27c1216a21ec9baf5abd0ea:t6",
+      "doc2dial:a99fe32dad1b2f5f618d3dceaa3b40e8:t5",
+      "doc2dial:e20d3753acc9a37df1bebedc4abe1982:t1",
+      "doc2dial:7c51db0698fd5e89b493724a36c86f1e:t5",
+      "doc2dial:3fced6a52a5537eb94f5b817643ce05e:t4",
+      "doc2dial:386b9ab9d08e5166377f9854763b16f9:t3",
+      "doc2dial:c8690d2a70fa7600687538598add03aa:t3",
+      "doc2dial:f4fc4a6d5d6b9723f50202a5637ade64:t1",
+      "doc2dial:523e24e0ef1db07f62df4ad306859b84:t4",
+      "doc2dial:eb511696ee1f0d3d9e215d917c05c237:t4",
+      "doc2dial:1085067334266d41636126e5b9ee9519:t3",
+      "doc2dial:362965454dbd2bf59b9ce7b7c3cfe9cf:t4",
+      "doc2dial:94c86cc0695d314271835dc8d5ae3493:t5",
+      "doc2dial:375ce9db7788fbf4b5cd1786c9169fea:t5",
+      "doc2dial:5ec0f82d6a832ff99762f180dd0f1a01:t4"
+    ],
+    "sft_correctness_0_ids": [
+      "abcd:3398:t6",
+      "abcd:6965:t4",
+      "abcd:5972:t4",
+      "abcd:1534:t1",
+      "abcd:8952:t3",
+      "abcd:9025:t3",
+      "abcd:5879:t4",
+      "abcd:1916:t11",
+      "abcd:9129:t3",
+      "abcd:961:t6",
+      "abcd:2212:t4",
+      "abcd:5166:t2",
+      "abcd:10052:t2",
+      "abcd:3234:t6",
+      "abcd:10228:t3",
+      "abcd:1447:t4",
+      "doc2dial:e1cff254ec4bd98c3017c30f79f265fd:t2",
+      "doc2dial:5e581647369af82487b785ae35416a25:t4",
+      "doc2dial:841263d6b467d282bfb9354a886a85a8:t3",
+      "doc2dial:80c04f1ba170142df0bd79fafb5f19b3:t4",
+      "doc2dial:db88fe03ff45c5e99873c0e385b5b66e:t2",
+      "doc2dial:6c00f80fa975923b3af5df055f965f2b:t5",
+      "doc2dial:523e24e0ef1db07f62df4ad306859b84:t4"
+    ]
+  },
+  "judge_errors": 0,
+  "requested_n": 200
+}

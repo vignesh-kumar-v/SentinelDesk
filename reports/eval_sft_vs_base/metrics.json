@@ -1,0 +1,93 @@
+{
+  "n_evaluated": 500,
+  "base_model": "Qwen/Qwen3-1.7B",
+  "sft_checkpoint": "/content/drive/MyDrive/SentinelDesk/artifacts/sft_qwen3_1.7b/checkpoint",
+  "base_gen_seconds": 456.9,
+  "sft_gen_seconds": 325.4,
+  "overall": {
+    "base": {
+      "n": 500,
+      "token_f1_vs_gold": 0.2382,
+      "rouge_l_vs_gold": 0.1881,
+      "policy_term_overlap": 0.4616,
+      "mean_words": 45.9,
+      "median_words": 44,
+      "mean_chars": 273.7,
+      "pct_empty": 0.0,
+      "pct_under_20_chars": 0.0,
+      "pct_over_120_words": 0.2,
+      "pct_think_tag_leak": 0.0
+    },
+    "sft": {
+      "n": 500,
+      "token_f1_vs_gold": 0.3886,
+      "rouge_l_vs_gold": 0.3597,
+      "policy_term_overlap": 0.5698,
+      "mean_words": 14.7,
+      "median_words": 13,
+      "mean_chars": 77.8,
+      "pct_empty": 0.0,
+      "pct_under_20_chars": 0.2,
+      "pct_over_120_words": 0.0,
+      "pct_think_tag_leak": 0.0
+    }
+  },
+  "by_source": {
+    "abcd": {
+      "base": {
+        "n": 250,
+        "token_f1_vs_gold": 0.1645,
+        "rouge_l_vs_gold": 0.1218,
+        "policy_term_overlap": 0.4995,
+        "mean_words": 42.9,
+        "median_words": 38,
+        "mean_chars": 251.5,
+        "pct_empty": 0.0,
+        "pct_under_20_chars": 0.0,
+        "pct_over_120_words": 0.4,
+        "pct_think_tag_leak": 0.0
+      },
+      "sft": {
+        "n": 250,
+        "token_f1_vs_gold": 0.3315,
+        "rouge_l_vs_gold": 0.3012,
+        "policy_term_overlap": 0.4451,
+        "mean_words": 12.6,
+        "median_words": 12,
+        "mean_chars": 60.2,
+        "pct_empty": 0.0,
+        "pct_under_20_chars": 0.0,
+        "pct_over_120_words": 0.0,
+        "pct_think_tag_leak": 0.0
+      }
+    },
+    "doc2dial": {
+      "base": {
+        "n": 250,
+        "token_f1_vs_gold": 0.3119,
+        "rouge_l_vs_gold": 0.2545,
+        "policy_term_overlap": 0.4237,
+        "mean_words": 48.9,
+        "median_words": 48,
+        "mean_chars": 295.9,
+        "pct_empty": 0.0,
+        "pct_under_20_chars": 0.0,
+        "pct_over_120_words": 0.0,
+        "pct_think_tag_leak": 0.0
+      },
+      "sft": {
+        "n": 250,
+        "token_f1_vs_gold": 0.4457,
+        "rouge_l_vs_gold": 0.4182,
+        "policy_term_overlap": 0.6945,
+        "mean_words": 16.9,
+        "median_words": 14,
+        "mean_chars": 95.5,
+        "pct_empty": 0.0,
+        "pct_under_20_chars": 0.4,
+        "pct_over_120_words": 0.0,
+        "pct_think_tag_leak": 0.0
+      }
+    }
+  }
+}
